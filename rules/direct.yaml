@@ -4,7 +4,7 @@
 # Source 2 [SukkaLab/ruleset.skk.moe]: https://github.com/SukkaLab/ruleset.skk.moe (https://raw.githubusercontent.com/SukkaLab/ruleset.skk.moe/master/Clash/ip/lan.txt)
 # License 2 [SukkaLab/ruleset.skk.moe]: AGPL-3.0 (https://github.com/SukkaLab/ruleset.skk.moe/blob/master/LICENSE)
 payload:
-  - "DOMAIN,7h15.ru1353t.1s.m4d3.by.5ukk4w.skk.moe"
+  - "DOMAIN,7h15.rul353t.1s.m4d3.by.sukk4w.skk.moe"
   - "DOMAIN-SUFFIX,lan"
   - "DOMAIN-SUFFIX,home"
   - "DOMAIN-SUFFIX,local"
