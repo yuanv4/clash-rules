@@ -18,6 +18,7 @@ const GROUP_ICONS = {
   "Anthropic": `${DASHBOARD_ICON_BASE}/anthropic.png`,
   "通用 AI": `${QURE_ICON_BASE}/AI.png`,
   "流媒体服务": `${QURE_ICON_BASE}/Streaming.png`,
+  "Steam": `${DASHBOARD_ICON_BASE}/steam.png`,
   "国内服务": `${QURE_ICON_BASE}/China.png`,
   "国外服务": `${QURE_ICON_BASE}/Global.png`,
   "漏网之鱼": `${QURE_ICON_BASE}/Final.png`,

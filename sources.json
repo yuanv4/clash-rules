@@ -43,6 +43,22 @@
       "input_format": "clash-yaml"
     },
     {
+      "name": "ACL4SSR/ACL4SSR",
+      "repository": "https://github.com/ACL4SSR/ACL4SSR",
+      "base_url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/",
+      "input_format": "raw-list"
+    },
+    {
+      "name": "blackmatrix7/ios_rule_script",
+      "repository": "https://github.com/blackmatrix7/ios_rule_script",
+      "base_url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/",
+      "license": {
+        "id": "GPL-2.0",
+        "url": "https://github.com/blackmatrix7/ios_rule_script/blob/master/LICENSE"
+      },
+      "input_format": "clash-yaml"
+    },
+    {
       "name": "yuanv4/clash-rules",
       "repository": "https://github.com/yuanv4/clash-rules",
       "base_url": "https://raw.githubusercontent.com/yuanv4/clash-rules/release/",
@@ -139,13 +155,30 @@
       ]
     },
     {
+      "name": "steam_cn",
+      "target": "DIRECT",
+      "no_resolve": true,
+      "inputs": [
+        {"input": "MetaCubeX/meta-rules-dat", "path": "geo/geosite/steam@cn.yaml"},
+        {"input": "ACL4SSR/ACL4SSR", "path": "Clash/Ruleset/SteamCN.list"},
+        {"input": "blackmatrix7/ios_rule_script", "path": "rule/Clash/SteamCN/SteamCN.yaml"}
+      ]
+    },
+    {
+      "name": "steam",
+      "target": "Steam",
+      "no_resolve": true,
+      "inputs": [
+        {"input": "MetaCubeX/meta-rules-dat", "path": "geo/geosite/steam.yaml"}
+      ]
+    },
+    {
       "name": "cn_services",
       "target": "国内服务",
       "no_resolve": true,
       "inputs": [
         {"input": "MetaCubeX/meta-rules-dat", "path": "geo/geosite/apple-cn.yaml"},
         {"input": "MetaCubeX/meta-rules-dat", "path": "geo/geosite/microsoft@cn.yaml"},
-        {"input": "MetaCubeX/meta-rules-dat", "path": "geo/geosite/steam@cn.yaml"},
         {"input": "MetaCubeX/meta-rules-dat", "path": "geo/geosite/category-games@cn.yaml"}
       ]
     },
@@ -156,7 +189,6 @@
       "inputs": [
         {"input": "MetaCubeX/meta-rules-dat", "path": "geo/geosite/telegram.yaml"},
         {"input": "MetaCubeX/meta-rules-dat", "path": "geo/geoip/telegram.yaml"},
-        {"input": "MetaCubeX/meta-rules-dat", "path": "geo/geosite/steam.yaml"},
         {"input": "MetaCubeX/meta-rules-dat", "path": "geo/geosite/microsoft.yaml"},
         {"input": "MetaCubeX/meta-rules-dat", "path": "geo/geosite/apple.yaml"},
         {"input": "MetaCubeX/meta-rules-dat", "path": "geo/geosite/geolocation-!cn.yaml"},

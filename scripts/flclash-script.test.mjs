@@ -15,7 +15,7 @@ const dashboardBase = "https://raw.githubusercontent.com/homarr-labs/dashboard-i
 const icons = {
   "自动选择": `${qureBase}/Auto.png`, "广告过滤": `${qureBase}/Advertising.png`, "成人内容": `${qureBase}/Reject.png`,
   "Google": `${dashboardBase}/google.png`, "OpenAI": `${dashboardBase}/chatgpt.png`, "Anthropic": `${dashboardBase}/anthropic.png`,
-  "通用 AI": `${qureBase}/AI.png`, "流媒体服务": `${qureBase}/Streaming.png`, "国内服务": `${qureBase}/China.png`,
+  "通用 AI": `${qureBase}/AI.png`, "流媒体服务": `${qureBase}/Streaming.png`, "Steam": `${dashboardBase}/steam.png`, "国内服务": `${qureBase}/China.png`,
   "国外服务": `${qureBase}/Global.png`, "漏网之鱼": `${qureBase}/Final.png`, Tailscale: `${dashboardBase}/tailscale-light.png`,
 };
 const files = { "flclash.js": "off", "flclash-desktop.js": "interface", "flclash-android.js": "tsnet", "flclash-both.js": "both" };
@@ -45,6 +45,15 @@ for (const [filename, mode] of Object.entries(files)) {
       assert.ok(!rule.includes(legacyPrefix), rule);
       assert.ok(outboundNames.has(parts[0] === "MATCH" ? parts[1] : parts[2]), rule);
     }
+    assert.ok(result.rules.includes("RULE-SET,steam_cn,DIRECT,no-resolve"));
+    assert.ok(result.rules.includes("RULE-SET,steam,Steam,no-resolve"));
+    const providerOrder = ["steam_cn", "steam", "cn_services", "foreign_services"].map((name) => result.rules.findIndex((rule) => rule.startsWith("RULE-SET," + name + ",")));
+    assert.ok(providerOrder.every((index) => index >= 0));
+    assert.ok(providerOrder.every((index, position) => position === 0 || providerOrder[position - 1] < index));
+    const steamGroup = result["proxy-groups"].find(({ name }) => name === "Steam");
+    assert.equal(steamGroup.type, "select");
+    assert.deepEqual(steamGroup.proxies, ["DIRECT", source.proxy_group]);
+    assert.equal(steamGroup["default-selected"], source.proxy_group);
     assert.deepEqual(input, original);
     for (const key of Object.keys(original).filter((key) => !["rule-providers", "proxy-groups", "rules", "proxies"].includes(key))) assert.deepEqual(result[key], original[key]);
     assert.deepEqual(result.proxies.slice(0, 2), original.proxies);

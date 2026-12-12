@@ -276,6 +276,8 @@ test("sources.json removes domestic AI routing while preserving provider provena
     "anthropic",
     "ai",
     "streaming_services",
+    "steam_cn",
+    "steam",
     "cn_services",
     "foreign_services",
   ]);
@@ -293,7 +295,7 @@ test("sources.json removes domestic AI routing while preserving provider provena
     "https://raw.githubusercontent.com/SukkaLab/ruleset.skk.moe/master/Clash/ip/lan.txt",
   ]);
   assert.deepEqual(directProvider.inputs.map((input) => input.inputFormat), ["raw-list", "raw-list"]);
-  for (const name of ["gemini", "telegram", "steam", "microsoft", "apple"]) {
+  for (const name of ["gemini", "telegram", "microsoft", "apple"]) {
     assert.equal(providerNames.includes(name), false);
   }
 
@@ -356,6 +358,30 @@ test("sources.json removes domestic AI routing while preserving provider provena
     "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-!cn.yaml",
   ]);
 
+  const steamCnProvider = normalized.providers.find(({ name }) => name === "steam_cn");
+  assert.equal(steamCnProvider.target, "DIRECT");
+  assert.equal(steamCnProvider.noResolve, true);
+  assert.deepEqual(steamCnProvider.inputs.map((input) => input.sourceUrl), [
+    "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/steam@cn.yaml",
+    "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/SteamCN.list",
+    "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/SteamCN/SteamCN.yaml",
+  ]);
+  assert.deepEqual(steamCnProvider.inputs.map((input) => input.inputFormat), ["clash-yaml", "raw-list", "clash-yaml"]);
+  assert.equal(config.inputs.find(({ name }) => name === "ACL4SSR/ACL4SSR").license, undefined);
+  assert.equal(steamCnProvider.inputs[1].license, undefined);
+  const steamCnRendered = renderYaml(steamCnProvider, []);
+  assert.ok(steamCnRendered.includes("# Source 2 [ACL4SSR/ACL4SSR]:"));
+  assert.ok(!steamCnRendered.includes("# License 2 [ACL4SSR/ACL4SSR]:"));
+  assert.ok(steamCnRendered.includes("# License 1 [MetaCubeX/meta-rules-dat]: GPL-3.0"));
+  assert.ok(steamCnRendered.includes("# License 3 [blackmatrix7/ios_rule_script]: GPL-2.0 (https://github.com/blackmatrix7/ios_rule_script/blob/master/LICENSE)"));
+
+  const steamProvider = normalized.providers.find(({ name }) => name === "steam");
+  assert.equal(steamProvider.target, "Steam");
+  assert.equal(steamProvider.noResolve, true);
+  assert.deepEqual(steamProvider.inputs.map((input) => input.sourceUrl), [
+    "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/steam.yaml",
+  ]);
+
   const domesticProvider = normalized.providers.find(({ name }) => name === "cn_services");
   assert.equal(domesticProvider.name, "cn_services");
   assert.equal(domesticProvider.target, "国内服务");
@@ -363,10 +389,9 @@ test("sources.json removes domestic AI routing while preserving provider provena
   assert.deepEqual(domesticProvider.inputs.map((input) => input.sourceUrl), [
     "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple-cn.yaml",
     "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft@cn.yaml",
-    "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/steam@cn.yaml",
     "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-games@cn.yaml",
   ]);
-  assert.deepEqual(domesticProvider.inputs.map((input) => input.inputFormat), ["clash-yaml", "clash-yaml", "clash-yaml", "clash-yaml"]);
+  assert.deepEqual(domesticProvider.inputs.map((input) => input.inputFormat), ["clash-yaml", "clash-yaml", "clash-yaml"]);
 
   assert.equal(providerNames.includes("dev_services"), false);
 
@@ -395,7 +420,6 @@ test("sources.json removes domestic AI routing while preserving provider provena
   assert.deepEqual(foreignServicesProvider.inputs.map((input) => input.sourceUrl), [
     "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/telegram.yaml",
     "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/telegram.yaml",
-    "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/steam.yaml",
     "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft.yaml",
     "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple.yaml",
     "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/geolocation-!cn.yaml",
@@ -403,7 +427,7 @@ test("sources.json removes domestic AI routing while preserving provider provena
     "https://raw.githubusercontent.com/yuanv4/clash-rules/release/custom/foreign.txt",
   ]);
   assert.deepEqual(foreignServicesProvider.inputs.map((input) => input.inputFormat), [
-    "clash-yaml", "clash-yaml", "clash-yaml", "clash-yaml", "clash-yaml", "clash-yaml", "clash-yaml", "raw-list",
+    "clash-yaml", "clash-yaml", "clash-yaml", "clash-yaml", "clash-yaml", "clash-yaml", "raw-list",
   ]);
   assert.equal(foreignServicesProvider.inputs.at(-1).sourceRepository, "https://github.com/yuanv4/clash-rules");
   assert.equal(foreignServicesProvider.inputs.at(-1).license.id, "MIT");
@@ -428,10 +452,10 @@ test("sources.json removes domestic AI routing while preserving provider provena
   assert.ok(directRendered.includes("# Source 2 [SukkaLab/ruleset.skk.moe]:"));
   const foreignServicesRendered = renderYaml(foreignServicesProvider, []);
   assert.ok(foreignServicesRendered.includes("# Source 1 [MetaCubeX/meta-rules-dat]:"));
-  assert.ok(foreignServicesRendered.includes("# Source 7 [MetaCubeX/meta-rules-dat]:"));
+  assert.ok(foreignServicesRendered.includes("# Source 6 [MetaCubeX/meta-rules-dat]:"));
   assert.ok(foreignServicesRendered.includes("geo/geosite/geolocation-!cn.yaml"));
-  assert.ok(foreignServicesRendered.includes("# Source 8 [yuanv4/clash-rules]: https://github.com/yuanv4/clash-rules (https://raw.githubusercontent.com/yuanv4/clash-rules/release/custom/foreign.txt)"));
-  assert.ok(foreignServicesRendered.includes("# License 8 [yuanv4/clash-rules]: MIT (https://spdx.org/licenses/MIT.html)"));
+  assert.ok(foreignServicesRendered.includes("# Source 7 [yuanv4/clash-rules]: https://github.com/yuanv4/clash-rules (https://raw.githubusercontent.com/yuanv4/clash-rules/release/custom/foreign.txt)"));
+  assert.ok(foreignServicesRendered.includes("# License 7 [yuanv4/clash-rules]: MIT (https://spdx.org/licenses/MIT.html)"));
 });
 
 test("merges inputs with first-occurrence canonical deduplication", () => {
