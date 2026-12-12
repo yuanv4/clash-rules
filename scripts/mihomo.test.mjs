@@ -21,9 +21,9 @@ const cases = [
   { names: ["CN01", "中国 01", "HK01-US01", "MO01", "TAILSCALE"], provider: ["剩余流量", "TAILSCALE-DIRECT"], groups: ["非港澳自动"], expected: ["REJECT"] },
   { names: ["CN01", "CHN 02", "中国 03", "🇨🇳 04", "China 05", "Mainland 06", "回国 07", "HK01", "MO01", "TW01", "JP01", "SG01", "US01", "沪日01", "TAILSCALE"], provider: ["DE01", "无地区标签", "香港中转-美国01", "美国 剩余流量", "TAILSCALE-DIRECT"], groups: [source.proxy_group], expected: ["HK01", "MO01", "TW01", "JP01", "SG01", "US01", "沪日01", "DE01", "无地区标签", "香港中转-美国01"].sort() },
   { names: ["CN01", "中国 01", "剩余流量", "TAILSCALE"], provider: ["到期时间 2027", "TAILSCALE-DIRECT"], groups: [source.proxy_group], expected: ["REJECT"] },
-  { names: ["CN01", "HK01", "MO01", "US01", "TW01", "JP01", "SG01", "DE01", "TAILSCALE"], provider: ["无地区标签", "中国 01", "香港 01", "剩余流量", "TAILSCALE-DIRECT"], groups: ["手动固定"], expected: ["CN01", "HK01", "MO01", "US01", "TW01", "JP01", "SG01", "DE01", "无地区标签", "中国 01", "香港 01"].sort() },
-  { names: ["剩余流量", "TAILSCALE"], provider: ["TAILSCALE-DIRECT"], groups: ["手动固定"], expected: ["REJECT"] },
-  { names: ["US01", "JP01", "HK01"], groups: ["通用 AI"], expected: ["非港澳自动", "手动固定"].sort() },
+  { names: ["CN01", "HK01", "MO01", "US01", "TW01", "JP01", "SG01", "DE01", "TAILSCALE"], provider: ["无地区标签", "中国 01", "香港 01", "剩余流量", "TAILSCALE-DIRECT"], groups: ["节点选择"], expected: ["CN01", "HK01", "MO01", "US01", "TW01", "JP01", "SG01", "DE01", "无地区标签", "中国 01", "香港 01"].sort() },
+  { names: ["剩余流量", "TAILSCALE"], provider: ["TAILSCALE-DIRECT"], groups: ["节点选择"], expected: ["REJECT"] },
+  { names: ["US01", "JP01", "HK01"], groups: ["通用 AI"], expected: ["非港澳自动", "节点选择"].sort() },
 ];
 for (const { names, provider = [], groups, expected } of cases) {
   test(`Mihomo enforces ${groups.join(", ")} membership: ${[...names, ...provider].join(", ")}`, { skip: !process.env.MIHOMO_PATH }, async () => {

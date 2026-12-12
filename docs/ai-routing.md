@@ -2,14 +2,14 @@
 
 扩展脚本将基础出口池与业务组分开。`Google`、`OpenAI` 和 `Anthropic` 各自手动固定一个美国节点。三个组均排除中国大陆、香港、澳门标签、订阅信息和项目 Tailscale 节点。节点名不能证明实际出口地区或服务可用性。客户端直接显示表中的组名，不添加项目前缀。
 
-`自动选择` 排除中国大陆标签，`非港澳自动` 另排除香港和澳门标签。两个池自动测速，保留台湾、日本、新加坡、美国及其他符合条件的节点。`沪日01` 等国内入口中转名称仍可进入自动池。`手动固定` 可选择任意地区。三个池均排除订阅信息和项目 Tailscale 节点，没有候选节点时使用 `REJECT`。
+`自动选择` 排除中国大陆标签，`非港澳自动` 另排除香港和澳门标签。两个池自动测速，保留台湾、日本、新加坡、美国及其他符合条件的节点。`沪日01` 等国内入口中转名称仍可进入自动池。`节点选择` 可选择任意地区。三个池均排除订阅信息和项目 Tailscale 节点，没有候选节点时使用 `REJECT`。
 
 | 路由目标 | 选择方式 | 主要范围 |
 | --- | --- | --- |
 | `Google` | 手动固定美国节点 | Google 域名和 IP、Gemini、AI Studio、NotebookLM，以及上游覆盖的其他 Google AI 服务和 Antigravity |
 | `OpenAI` | 手动固定美国节点 | ChatGPT、OpenAI API、Codex、Sora |
 | `Anthropic` | 手动固定美国节点 | Claude、Anthropic API、Claude Code、Cowork |
-| `通用 AI` | 默认 `非港澳自动`，可选 `手动固定` | 其余海外 AI 服务 |
+| `通用 AI` | 默认 `非港澳自动`，可选 `节点选择` | 其余海外 AI 服务 |
 | `DIRECT` | `cn_ai` 直接使用内置直连，不创建代理组 | DeepSeek、豆包、Kimi 国内版、通义、智谱等国内 AI |
 
 `cn_services` 覆盖 Apple CN、Microsoft CN 和国内游戏 CDN，直接使用内置 `DIRECT`，不创建代理组。该规则集先于 `foreign_services` 匹配。

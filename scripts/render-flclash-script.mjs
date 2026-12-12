@@ -12,7 +12,7 @@ const DASHBOARD_ICON_BASE = "https://raw.githubusercontent.com/homarr-labs/dashb
 const GROUP_ICONS = {
   "自动选择": `${QURE_ICON_BASE}/Auto.png`,
   "非港澳自动": `${QURE_ICON_BASE}/World_Map.png`,
-  "手动固定": `${QURE_ICON_BASE}/Proxy.png`,
+  "节点选择": `${QURE_ICON_BASE}/Proxy.png`,
   "广告过滤": `${QURE_ICON_BASE}/Advertising.png`,
   "成人内容": `${QURE_ICON_BASE}/Reject.png`,
   "Google": `${DASHBOARD_ICON_BASE}/google.png`,
@@ -51,7 +51,7 @@ export function buildRoutingExtension(source, tailscaleMode = "off") {
   const groups = [
     { name: auto, type: "url-test", url: TEST_URL, interval: 300, tolerance: 50, "include-all": true, "exclude-filter": AUTO_EXCLUDE_PATTERN, "empty-fallback": "REJECT" },
     { name: "非港澳自动", type: "url-test", url: TEST_URL, interval: 300, tolerance: 50, lazy: true, "include-all": true, "exclude-filter": NON_CN_HK_MO_EXCLUDE_PATTERN, "empty-fallback": "REJECT" },
-    { name: "手动固定", type: "select", "include-all": true, "exclude-filter": NODE_EXCLUDE_PATTERN, "empty-fallback": "REJECT" },
+    { name: "节点选择", type: "select", "include-all": true, "exclude-filter": NODE_EXCLUDE_PATTERN, "empty-fallback": "REJECT" },
   ];
   const policies = {
     "广告过滤": { type: "select", proxies: ["REJECT", "DIRECT"], "default-selected": "REJECT" },
@@ -59,9 +59,9 @@ export function buildRoutingExtension(source, tailscaleMode = "off") {
     "Google": { type: "select", url: "https://gemini.google.com/app", filter: US_REGION_PATTERN, "exclude-filter": NON_CN_HK_MO_EXCLUDE_PATTERN, "include-all": true, "empty-fallback": "REJECT" },
     "OpenAI": { type: "select", url: "https://chatgpt.com/", filter: US_REGION_PATTERN, "exclude-filter": NON_CN_HK_MO_EXCLUDE_PATTERN, "include-all": true, "empty-fallback": "REJECT" },
     "Anthropic": { type: "select", url: "https://claude.ai/", filter: US_REGION_PATTERN, "exclude-filter": NON_CN_HK_MO_EXCLUDE_PATTERN, "include-all": true, "empty-fallback": "REJECT" },
-    "通用 AI": { type: "select", proxies: ["非港澳自动", "手动固定"], "default-selected": "非港澳自动" },
+    "通用 AI": { type: "select", proxies: ["非港澳自动", "节点选择"], "default-selected": "非港澳自动" },
   };
-  const overseasPolicy = { type: "select", proxies: [auto, "非港澳自动", "手动固定", "DIRECT"], "default-selected": auto };
+  const overseasPolicy = { type: "select", proxies: [auto, "非港澳自动", "节点选择", "DIRECT"], "default-selected": auto };
   const rules = [];
   if (tailscaleMode !== "off") {
     const nodes = [];
@@ -71,7 +71,7 @@ export function buildRoutingExtension(source, tailscaleMode = "off") {
     rules.push("IP-CIDR,100.64.0.0/10,Tailscale,no-resolve", "IP-CIDR,100.100.100.100/32,Tailscale,no-resolve", "DOMAIN-SUFFIX,ts.net,Tailscale");
   }
   for (const target of new Set(source.providers.map((p) => p.target))) {
-    if (BUILTINS.has(target) || [auto, "非港澳自动", "手动固定"].includes(target)) continue;
+    if (BUILTINS.has(target) || [auto, "非港澳自动", "节点选择"].includes(target)) continue;
     groups.push({ name: target, ...(Object.hasOwn(policies, target) ? policies[target] : overseasPolicy) });
   }
   for (const provider of source.providers) {
