@@ -188,6 +188,28 @@ const makeConfig = () => ({
   ],
 });
 
+test("omitted licenses preserve source provenance in both output formats", () => {
+  const config = makeConfig();
+  delete config.inputs[0].license;
+  const mixed = normalizeConfiguration(config).providers[0];
+  assert.equal(mixed.inputs[0].license, undefined);
+
+  config.providers[0].inputs = [config.providers[0].inputs[0]];
+  const single = normalizeConfiguration(config).providers[0];
+  assert.equal(single.inputs[0].license, undefined);
+
+  for (const render of [renderYaml, renderDomainText]) {
+    assert.deepEqual(render(single, []).split("\n").filter((line) => /^# (?:Source|License)/u.test(line)), [
+      "# Source: https://github.com/example/first-input (https://raw.githubusercontent.com/example/first-input/main/rules/first.list)",
+    ]);
+    assert.deepEqual(render(mixed, []).split("\n").filter((line) => /^# (?:Source|License)/u.test(line)), [
+      "# Source 1 [first-input]: https://github.com/example/first-input (https://raw.githubusercontent.com/example/first-input/main/rules/first.list)",
+      "# Source 2 [second-input]: https://github.com/example/second-input (https://raw.githubusercontent.com/example/second-input/main/rules/second.yaml)",
+      "# License 2 [second-input]: Apache-2.0 (https://github.com/example/second-input/blob/main/LICENSE)",
+    ]);
+  }
+});
+
 test("filtered upstream inputs retain process and IP rules without shared domains", () => {
   const config = makeConfig();
   config.providers[0].inputs[0].include_rule_types = ["PROCESS-NAME", "IP-CIDR", "IP-CIDR6", "IP-ASN"];
@@ -458,7 +480,13 @@ test("fails closed for invalid input/provider references and metadata", () => {
     ["duplicate provider name", (config) => { config.providers.push({ ...config.providers[0] }); }],
     ["unsafe path", (config) => { config.providers[0].inputs[0].path = "../outside.list"; }],
     ["unsupported format", (config) => { config.providers[0].inputs[0].input_format = "unknown"; }],
+    ["null license", (config) => { config.inputs[0].license = null; }],
+    ["array license", (config) => { config.inputs[0].license = []; }],
+    ["non-plain license", (config) => { config.inputs[0].license = new Date(); }],
+    ["unknown license key", (config) => { config.inputs[0].license.extra = true; }],
     ["malformed license", (config) => { delete config.inputs[0].license.url; }],
+    ["missing license id", (config) => { delete config.inputs[0].license.id; }],
+    ["insecure license URL", (config) => { config.inputs[0].license.url = "http://example.test/LICENSE"; }],
     ["missing no_resolve", (config) => { delete config.providers[0].no_resolve; }],
     ["non-boolean no_resolve", (config) => { config.providers[0].no_resolve = "true"; }],
     ["empty provider inputs", (config) => { config.providers[0].inputs = []; }],
