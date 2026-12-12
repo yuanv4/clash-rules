@@ -105,6 +105,14 @@
       ]
     },
     {
+      "name": "cn_ai",
+      "target": "国内 AI",
+      "no_resolve": true,
+      "inputs": [
+        {"input": "MetaCubeX/meta-rules-dat", "path": "geo/geosite/category-ai-cn.yaml"}
+      ]
+    },
+    {
       "name": "google",
       "target": "Google",
       "no_resolve": true,

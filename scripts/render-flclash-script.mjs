@@ -11,6 +11,9 @@ const QURE_ICON_BASE = "https://raw.githubusercontent.com/Koolson/Qure/b16b26062
 const DASHBOARD_ICON_BASE = "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/23fc02e7710a66e0c774989f6e78372e9b6c2e15/png";
 const GROUP_ICONS = {
   "自动选择": `${QURE_ICON_BASE}/Auto.png`,
+  "非港澳自动": `${QURE_ICON_BASE}/World_Map.png`,
+  "手动固定": `${QURE_ICON_BASE}/Proxy.png`,
+  "国内 AI": `${QURE_ICON_BASE}/Bot.png`,
   "广告过滤": `${QURE_ICON_BASE}/Advertising.png`,
   "成人内容": `${QURE_ICON_BASE}/Reject.png`,
   "Google": `${DASHBOARD_ICON_BASE}/google.png`,
@@ -34,32 +37,35 @@ const NODE_EXCLUDE_PATTERN = `(?:${NODE_EXCLUDE_ALT})`;
 const US_REGION_ALT =
   "美国|美國|洛杉矶|洛杉磯|圣何塞|聖何塞|西雅图|西雅圖|硅谷|纽约|紐約|united\\s*states|🇺🇸|" +
   "(?:^|[^a-z])(?:us|usa)(?:$|[^a-z])";
-const GOOGLE_REGION_PATTERN = `(?i)(?:${US_REGION_ALT})`;
-const AI_REGION_PATTERN =
-  "(?i)(?:日本|东京|東京|大阪|japan|tokyo|osaka|🇯🇵|" +
-  "新加坡|狮城|獅城|singapore|🇸🇬|" +
-  "(?:^|[^a-z])(?:jp|jpn|sg|sgp)(?:$|[^a-z])|" + US_REGION_ALT + ")";
-
-// 显式排除港澳标签，以及订阅信息和 Tailscale 节点。
-const REGION_EXCLUDED_ALT =
+const US_REGION_PATTERN = `(?i)(?:${US_REGION_ALT})`;
+const CN_EXCLUDED_ALT =
+  "🇨🇳|中国|中國|大陆|大陸|回国|回國|china|mainland|(?:^|[^a-z])(?:cn|chn)(?:$|[^a-z])";
+const HK_MO_EXCLUDED_ALT =
   "🇭🇰|🇲🇴|香港|澳门|澳門|hong\\s*kong|macao|macau|(?:^|[^a-z])(?:hk|hkg|mo|mac)(?:$|[^a-z])";
-const REGION_EXCLUDE_PATTERN = `(?i)(?:${REGION_EXCLUDED_ALT}|${NODE_EXCLUDE_ALT})`;
-const DEDICATED_REGION_PATTERN = "(?i)(?:台湾|台灣|台北|日本|东京|東京|大阪|新加坡|狮城|獅城|taiwan|taipei|japan|tokyo|osaka|singapore|🇹🇼|🇯🇵|🇸🇬|(?:^|[^a-z])(?:tw|twn|jp|jpn|sg|sgp)(?:$|[^a-z]))";
-const DEDICATED_EXCLUDE_PATTERN = `(?i)(?:${REGION_EXCLUDED_ALT}|${NODE_EXCLUDE_ALT}|${US_REGION_ALT}|(?:^|[^a-z])america(?:$|[^a-z]))`;
-const AI_POLICIES = {
-  "Google": { type: "select", url: "https://gemini.google.com/app", filter: GOOGLE_REGION_PATTERN, "exclude-filter": REGION_EXCLUDE_PATTERN },
-  "OpenAI": { type: "url-test", url: "https://chatgpt.com/", filter: DEDICATED_REGION_PATTERN, "exclude-filter": DEDICATED_EXCLUDE_PATTERN, "expected-status": 200, interval: 90, timeout: 5000, tolerance: 50, lazy: false },
-  "Anthropic": { type: "select", url: "https://claude.ai/", filter: DEDICATED_REGION_PATTERN, "exclude-filter": DEDICATED_EXCLUDE_PATTERN },
-  "通用 AI": { type: "url-test", url: "https://chatgpt.com/", filter: AI_REGION_PATTERN, "exclude-filter": REGION_EXCLUDE_PATTERN, "expected-status": 200, interval: 90, timeout: 5000, tolerance: 50, lazy: false },
-};
-
+const AUTO_EXCLUDE_PATTERN = `(?i)(?:${CN_EXCLUDED_ALT}|${NODE_EXCLUDE_ALT})`;
+const NON_CN_HK_MO_EXCLUDE_PATTERN = `(?i)(?:${CN_EXCLUDED_ALT}|${HK_MO_EXCLUDED_ALT}|${NODE_EXCLUDE_ALT})`;
 
 export function buildRoutingExtension(source, tailscaleMode = "off") {
   if (!["off", "interface", "tsnet", "both"].includes(tailscaleMode)) throw new Error("Invalid Tailscale mode");
   if (!source || !Array.isArray(source.providers) || !source.providers.length || !source.proxy_group || !source.release_base_url) throw new Error("Invalid rule sources");
   const auto = source.proxy_group;
   const ruleProviders = {};
-  const groups = [{ name: auto, type: "url-test", url: TEST_URL, interval: 300, tolerance: 50, "include-all": true, "exclude-filter": NODE_EXCLUDE_PATTERN, "empty-fallback": "REJECT" }];
+  const groups = [
+    { name: auto, type: "url-test", url: TEST_URL, interval: 300, tolerance: 50, "include-all": true, "exclude-filter": AUTO_EXCLUDE_PATTERN, "empty-fallback": "REJECT" },
+    { name: "非港澳自动", type: "url-test", url: TEST_URL, interval: 300, tolerance: 50, lazy: true, "include-all": true, "exclude-filter": NON_CN_HK_MO_EXCLUDE_PATTERN, "empty-fallback": "REJECT" },
+    { name: "手动固定", type: "select", "include-all": true, "exclude-filter": NODE_EXCLUDE_PATTERN, "empty-fallback": "REJECT" },
+  ];
+  const policies = {
+    "广告过滤": { type: "select", proxies: ["REJECT", "DIRECT"], "default-selected": "REJECT" },
+    "成人内容": { type: "select", proxies: ["REJECT", "DIRECT"], "default-selected": "REJECT" },
+    "国内 AI": { type: "select", proxies: ["DIRECT", auto], "default-selected": "DIRECT" },
+    "国内服务": { type: "select", proxies: ["DIRECT", auto], "default-selected": "DIRECT" },
+    "Google": { type: "select", url: "https://gemini.google.com/app", filter: US_REGION_PATTERN, "exclude-filter": NON_CN_HK_MO_EXCLUDE_PATTERN, "include-all": true, "empty-fallback": "REJECT" },
+    "OpenAI": { type: "select", url: "https://chatgpt.com/", filter: US_REGION_PATTERN, "exclude-filter": NON_CN_HK_MO_EXCLUDE_PATTERN, "include-all": true, "empty-fallback": "REJECT" },
+    "Anthropic": { type: "select", url: "https://claude.ai/", filter: US_REGION_PATTERN, "exclude-filter": NON_CN_HK_MO_EXCLUDE_PATTERN, "include-all": true, "empty-fallback": "REJECT" },
+    "通用 AI": { type: "select", proxies: ["非港澳自动", "手动固定"], "default-selected": "非港澳自动" },
+  };
+  const overseasPolicy = { type: "select", proxies: [auto, "非港澳自动", "手动固定", "DIRECT"], "default-selected": auto };
   const rules = [];
   if (tailscaleMode !== "off") {
     const nodes = [];
@@ -69,12 +75,8 @@ export function buildRoutingExtension(source, tailscaleMode = "off") {
     rules.push("IP-CIDR,100.64.0.0/10,Tailscale,no-resolve", "IP-CIDR,100.100.100.100/32,Tailscale,no-resolve", "DOMAIN-SUFFIX,ts.net,Tailscale");
   }
   for (const target of new Set(source.providers.map((p) => p.target))) {
-    if (BUILTINS.has(target) || target === source.proxy_group) continue;
-    const name = target;
-    if (target === "广告过滤" || target === "成人内容") groups.push({ name, type: "select", proxies: ["REJECT", "DIRECT"], "default-selected": "REJECT" });
-    else if (Object.hasOwn(AI_POLICIES, target)) {
-      groups.push({ name, ...AI_POLICIES[target], "include-all": true, "empty-fallback": "REJECT" });
-    } else groups.push({ name, type: "select", proxies: ["DIRECT", auto], "default-selected": target === "国内服务" ? "DIRECT" : auto });
+    if (BUILTINS.has(target) || [auto, "非港澳自动", "手动固定"].includes(target)) continue;
+    groups.push({ name: target, ...(Object.hasOwn(policies, target) ? policies[target] : overseasPolicy) });
   }
   for (const provider of source.providers) {
     const behavior = provider.behavior ?? "classical";
@@ -82,7 +84,7 @@ export function buildRoutingExtension(source, tailscaleMode = "off") {
     ruleProviders[provider.name] = { type: "http", behavior, format: behavior === "domain" ? "text" : "yaml", interval: 86400, url: `${source.release_base_url}/rules/${provider.name}.${extension}`, path: `./rules/${provider.name}.${extension}` };
     rules.push(`RULE-SET,${provider.name},${provider.target}${provider.no_resolve ? ",no-resolve" : ""}`);
   }
-  groups.push({ name: "漏网之鱼", type: "select", proxies: ["DIRECT", auto], "default-selected": "DIRECT" });
+  groups.push({ name: "漏网之鱼", type: "select", proxies: ["DIRECT", auto, "非港澳自动"], "default-selected": "DIRECT" });
   rules.push("MATCH,漏网之鱼");
   return { ruleProviders, groups: groups.map((group) => ({ ...group, icon: Object.hasOwn(GROUP_ICONS, group.name) ? GROUP_ICONS[group.name] : FALLBACK_GROUP_ICON })), rules, tailscaleMode };
 }

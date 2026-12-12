@@ -260,7 +260,7 @@ test("normalizes merge-ready provider views and preserves ordered provenance", (
   assert.doesNotMatch(singleSourceRendered, /# Source 1/);
 });
 
-test("sources.json removes domestic AI routing while preserving provider provenance", async () => {
+test("sources.json orders domestic and overseas AI, Steam, and service providers with provenance", async () => {
   const config = JSON.parse(await readFile(new URL("../sources.json", import.meta.url), "utf8"));
   const normalized = normalizeConfiguration(config);
   const providerNames = normalized.providers.map((provider) => provider.name);
@@ -271,6 +271,7 @@ test("sources.json removes domestic AI routing while preserving provider provena
     "reject_domainset",
     "reject",
     "adult_content",
+    "cn_ai",
     "google",
     "openai",
     "anthropic",
@@ -327,6 +328,13 @@ test("sources.json removes domestic AI routing while preserving provider provena
   ]);
   assert.deepEqual(adultContentProvider.inputs.map((input) => input.inputFormat), ["clash-yaml"]);
 
+  const domesticAiProvider = normalized.providers.find(({ name }) => name === "cn_ai");
+  assert.equal(domesticAiProvider.target, "国内 AI");
+  assert.equal(domesticAiProvider.noResolve, true);
+  assert.deepEqual(domesticAiProvider.inputs.map((input) => input.sourceUrl), [
+    "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-cn.yaml",
+  ]);
+
   const googleProvider = normalized.providers.find(({ name }) => name === "google");
   assert.equal(googleProvider.target, "Google");
   assert.equal(googleProvider.noResolve, true);
@@ -351,7 +359,7 @@ test("sources.json removes domestic AI routing while preserving provider provena
     ]);
     assert.deepEqual(provider.inputs[1].includeRuleTypes, ["PROCESS-NAME", "IP-CIDR", "IP-CIDR6", "IP-ASN"]);
   }
-  assert.deepEqual(providerNames.filter((name) => ["google", "openai", "anthropic", "ai"].includes(name)), ["google", "openai", "anthropic", "ai"]);
+  assert.deepEqual(providerNames.filter((name) => ["cn_ai", "google", "openai", "anthropic", "ai"].includes(name)), ["cn_ai", "google", "openai", "anthropic", "ai"]);
   assert.deepEqual(aiProvider.inputs.map((input) => input.sourceUrl), [
     "https://raw.githubusercontent.com/VPSDance/ai-proxy-rules/main/rules/clash/global.yaml",
     "https://raw.githubusercontent.com/SukkaLab/ruleset.skk.moe/master/Clash/non_ip/apple_intelligence.txt",

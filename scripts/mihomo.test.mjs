@@ -13,20 +13,17 @@ import { renderFlClashScript } from "./render-flclash-script.mjs";
 
 const source = JSON.parse(await readFile(new URL("../sources.json", import.meta.url), "utf8"));
 const generated = vm.runInNewContext(`${renderFlClashScript({ source })}; main`);
-const aiGroups = ["通用 AI", "Google", "OpenAI", "Anthropic"];
-const dedicatedGroups = ["OpenAI", "Anthropic"];
+const usGroups = ["Google", "OpenAI", "Anthropic"];
 const cases = [
-  { names: ["TW01", "JP01", "SG01", "US01", "JP01-US01", "HK01-JP01", "MO01-SG01"], groups: dedicatedGroups, expected: ["JP01", "SG01", "TW01"] },
-  { names: ["台灣 01", "日本 01", "新加坡 01", "🇹🇼 01"], provider: ["TWN 01", "JPN 01", "SGP 01", "Taipei 01", "🇯🇵 01", "🇸🇬 01"], groups: dedicatedGroups, expected: ["JPN 01", "SGP 01", "TWN 01", "Taipei 01", "台灣 01", "日本 01", "新加坡 01", "🇯🇵 01", "🇸🇬 01", "🇹🇼 01"].sort() },
-  { names: ["US01", "JP01-US01"], provider: ["台湾 美国", "🇸🇬 🇺🇸"], groups: dedicatedGroups, expected: ["REJECT"] },
-  { names: ["US01", "JP01", "SG01", "HK01-US", "MO01-SG01", "TW01"], groups: ["通用 AI"], expected: ["JP01", "SG01", "US01"] },
-  { names: ["US01", "JP01", "SG01", "HK01-US", "MO01-SG01", "TW01"], groups: ["Google"], expected: ["US01"] },
-  { names: ["JP01", "SG01"], groups: ["Google"], expected: ["REJECT"] },
-  { names: ["JP01", "SG01"], groups: ["通用 AI"], expected: ["JP01", "SG01"] },
-  { names: ["DE01", "HK01-US"], groups: aiGroups, expected: ["REJECT"] },
-  { names: ["HK01", "香港 02", "MO01", "香港中转-美国01", "HK01-SG01", "香港 剩余流量", "TAILSCALE"], provider: ["Hong Kong 03", "HKG04", "TW01", "JP01", "US01-HK01", "HK01-JP01", "新加坡-日本01", "HK01-UK01", "到期时间 2027", "TAILSCALE-DIRECT"], groups: [source.proxy_group], expected: ["HK01", "香港 02", "MO01", "香港中转-美国01", "HK01-SG01", "Hong Kong 03", "HKG04", "TW01", "JP01", "US01-HK01", "HK01-JP01", "新加坡-日本01", "HK01-UK01"].sort() },
-  { names: ["US01"], provider: ["SG01"], groups: [source.proxy_group], expected: ["SG01", "US01"] },
-  { names: ["剩余流量", "TAILSCALE"], provider: ["到期时间 2027", "TAILSCALE-DIRECT"], groups: [source.proxy_group], expected: ["REJECT"] },
+  { names: ["US01", "TW01", "JP01", "SG01", "DE01", "CN01-US01", "HK01-US01", "MO01-US01", "美国 剩余流量", "TAILSCALE"], provider: ["USA 02", "美国 03", "🇺🇸 04", "United States 05", "China-US01", "🇨🇳 美国", "Hong Kong 美国", "澳门 美国", "TAILSCALE-DIRECT"], groups: usGroups, expected: ["US01", "USA 02", "美国 03", "🇺🇸 04", "United States 05"].sort() },
+  { names: ["TW01", "JP01", "SG01", "DE01", "CN01-US01", "HK01-US01", "MO01-US01"], groups: usGroups, expected: ["REJECT"] },
+  { names: ["TW01", "JP01", "SG01", "US01", "DE01", "CN01", "HK01", "MO01", "TAILSCALE"], provider: ["无地区标签", "沪日01", "中国 01", "香港中转-美国01", "澳门 01", "美国 剩余流量", "TAILSCALE-DIRECT"], groups: ["非港澳自动"], expected: ["TW01", "JP01", "SG01", "US01", "DE01", "无地区标签", "沪日01"].sort() },
+  { names: ["CN01", "中国 01", "HK01-US01", "MO01", "TAILSCALE"], provider: ["剩余流量", "TAILSCALE-DIRECT"], groups: ["非港澳自动"], expected: ["REJECT"] },
+  { names: ["CN01", "CHN 02", "中国 03", "🇨🇳 04", "China 05", "Mainland 06", "回国 07", "HK01", "MO01", "TW01", "JP01", "SG01", "US01", "沪日01", "TAILSCALE"], provider: ["DE01", "无地区标签", "香港中转-美国01", "美国 剩余流量", "TAILSCALE-DIRECT"], groups: [source.proxy_group], expected: ["HK01", "MO01", "TW01", "JP01", "SG01", "US01", "沪日01", "DE01", "无地区标签", "香港中转-美国01"].sort() },
+  { names: ["CN01", "中国 01", "剩余流量", "TAILSCALE"], provider: ["到期时间 2027", "TAILSCALE-DIRECT"], groups: [source.proxy_group], expected: ["REJECT"] },
+  { names: ["CN01", "HK01", "MO01", "US01", "TW01", "JP01", "SG01", "DE01", "TAILSCALE"], provider: ["无地区标签", "中国 01", "香港 01", "剩余流量", "TAILSCALE-DIRECT"], groups: ["手动固定"], expected: ["CN01", "HK01", "MO01", "US01", "TW01", "JP01", "SG01", "DE01", "无地区标签", "中国 01", "香港 01"].sort() },
+  { names: ["剩余流量", "TAILSCALE"], provider: ["TAILSCALE-DIRECT"], groups: ["手动固定"], expected: ["REJECT"] },
+  { names: ["US01", "JP01", "HK01"], groups: ["通用 AI"], expected: ["非港澳自动", "手动固定"].sort() },
 ];
 for (const { names, provider = [], groups, expected } of cases) {
   test(`Mihomo enforces ${groups.join(", ")} membership: ${[...names, ...provider].join(", ")}`, { skip: !process.env.MIHOMO_PATH }, async () => {

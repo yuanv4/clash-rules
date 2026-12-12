@@ -28,14 +28,16 @@ const main = async () => {
   const main = vm.runInNewContext(`${renderFlClashScript({ source })}; main`);
   const generated = main({});
   const providers = generated.rules.map((rule) => rule.split(","))
-    .filter(([type, key]) => type === "RULE-SET" && ["google", "openai", "anthropic", "ai"].includes(key))
+    .filter(([type, key]) => type === "RULE-SET" && ["cn_ai", "google", "openai", "anthropic", "ai"].includes(key))
     .map(([, key, target]) => ({ name: key, target }));
   const rules = await Promise.all(providers.map(async (provider) => ({
     ...provider,
     rules: parseRules(await readFile(path.join(rulesDir, `${provider.name}.yaml`), "utf8"), provider.name, "clash-yaml"),
   })));
 
+  const domesticProbes = { DeepSeek: "deepseek.com", Doubao: "doubao.com", Kimi: "kimi.com", Tongyi: "tongyi.com", Zhipu: "bigmodel.cn" };
   const probes = {
+    ...domesticProbes,
     OpenAI: "chatgpt.com", "OpenAI API": "api.openai.com", Codex: "chatgpt.com", Sora: "sora.com",
     Claude: "claude.ai", "Anthropic API": "api.anthropic.com", Gemini: "gemini.google.com",
     "Google AI Studio": "aistudio.google.com", NotebookLM: "notebooklm.google.com",
@@ -80,6 +82,15 @@ const main = async () => {
   for (const check of domainChecks.filter(({ service }) => ["OpenAI", "OpenAI API", "Codex", "Sora", "Claude", "Anthropic API"].includes(service))) {
     assert.equal(check.target, ["Claude", "Anthropic API"].includes(check.service) ? "Anthropic" : "OpenAI", check.service);
   }
+  for (const check of domainChecks.filter(({ service }) => Object.hasOwn(domesticProbes, service))) {
+    assert.equal(check.target, "国内 AI", check.service);
+  }
+  for (const check of domainChecks.filter(({ service }) => ["Gemini", "Google AI Studio", "NotebookLM"].includes(service))) {
+    assert.equal(check.target, "Google", check.service);
+  }
+  for (const check of domainChecks.filter(({ service, target }) => target !== null && ["Perplexity", "Kimi overseas", "MiniMax overseas", "Coze / Cici", "Trae"].includes(service))) {
+    assert.equal(check.target, "通用 AI", check.service);
+  }
   for (const check of processChecks) {
     assert.equal(check.target, ["Claude", "Claude.exe", "claude", "claude.exe", "cowork-svc.exe"].includes(check.process) ? "Anthropic" : "OpenAI", check.process);
   }
@@ -100,7 +111,7 @@ const main = async () => {
   const dedicatedRules = new Set(rules.filter(({ name }) => name !== "ai").flatMap(({ rules }) => rules.map((rule) => JSON.stringify(rule))));
   const unshadowedNonDomainRules = rules.find(({ name }) => name === "ai").rules.filter((rule) => !rule.type.startsWith("DOMAIN") && !dedicatedRules.has(JSON.stringify(rule)));
   console.log(JSON.stringify({
-    scope: "Domain checks report the first match among the Google, OpenAI, Anthropic and general AI providers only. They exclude earlier rules, IP, process, DNS, and live connectivity. A null target means no checked provider matched the probe domain.",
+    scope: "Domain checks report the first match among domestic AI, Google, OpenAI, Anthropic, and general AI providers only. They exclude earlier rules, IP, process, DNS, and live connectivity. A null target means no checked provider matched the probe domain.",
     providerOrder: providers.map(({ name }) => name),
     domainChecks,
     processChecks,

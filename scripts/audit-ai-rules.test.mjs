@@ -8,12 +8,15 @@ import { fileURLToPath } from "node:url";
 import { normalizeConfiguration, parseRules, renderYaml } from "./build.mjs";
 import { matchesDomain } from "./audit-ai-rules.mjs";
 
-test("audit CLI reports dedicated AI routes and rejects missing OpenAI and Anthropic process rules", async (t) => {
+test("audit CLI separates domestic and overseas AI and rejects missing dedicated process rules", async (t) => {
   const root = await mkdtemp(path.join(os.tmpdir(), "clash-audit-test-"));
   t.after(() => rm(root, { recursive: true, force: true }));
   const source = JSON.parse(await readFile(new URL("../sources.json", import.meta.url), "utf8"));
   const providers = normalizeConfiguration(source).providers;
+  const domesticDomains = ["deepseek.com", "doubao.com", "kimi.com", "tongyi.com", "bigmodel.cn"];
+  const overseasDomains = ["kimi.ai", "minimax.io", "coze.com", "trae.ai"];
   const fixtures = {
+    cn_ai: domesticDomains.map((domain) => `DOMAIN-SUFFIX,${domain}`),
     google: ["DOMAIN-SUFFIX,google.com", "DOMAIN-SUFFIX,youtube.com", "PROCESS-NAME,Antigravity"],
     openai: [
       "DOMAIN-SUFFIX,chatgpt.com", "DOMAIN-SUFFIX,openai.com", "DOMAIN-SUFFIX,sora.com",
@@ -25,7 +28,7 @@ test("audit CLI reports dedicated AI routes and rejects missing OpenAI and Anthr
       ...["Claude", "Claude.exe", "claude", "claude.exe", "cowork-svc.exe"].map((name) => `PROCESS-NAME,${name}`),
       "IP-CIDR,160.79.104.0/21", "IP-CIDR6,2607:6bc0::/32", "IP-ASN,399358",
     ],
-    ai: ["DOMAIN-SUFFIX,perplexity.ai", "DOMAIN-SUFFIX,google.com", "DOMAIN-SUFFIX,chatgpt.com", "DOMAIN-SUFFIX,claude.ai", "PROCESS-NAME,Codex", "PROCESS-NAME,Claude", "PROCESS-NAME,Antigravity", "PROCESS-NAME,Cursor", "IP-ASN,401518", "IP-ASN,399358"],
+    ai: [...[...domesticDomains, ...overseasDomains].map((domain) => `DOMAIN-SUFFIX,${domain}`), "DOMAIN-SUFFIX,perplexity.ai", "DOMAIN-SUFFIX,google.com", "DOMAIN-SUFFIX,chatgpt.com", "DOMAIN-SUFFIX,claude.ai", "PROCESS-NAME,Codex", "PROCESS-NAME,Claude", "PROCESS-NAME,Antigravity", "PROCESS-NAME,Cursor", "IP-ASN,401518", "IP-ASN,399358"],
   };
   for (const [name, lines] of Object.entries(fixtures)) {
     await writeFile(path.join(root, `${name}.yaml`), renderYaml(providers.find((provider) => provider.name === name), parseRules(lines.join("\n"), "fixture")));
@@ -34,9 +37,15 @@ test("audit CLI reports dedicated AI routes and rejects missing OpenAI and Anthr
   const result = runAudit("--list");
   assert.equal(result.status, 0, result.stderr);
   const report = JSON.parse(result.stdout);
-  assert.deepEqual(report.providerOrder, ["google", "openai", "anthropic", "ai"]);
+  assert.deepEqual(report.providerOrder, ["cn_ai", "google", "openai", "anthropic", "ai"]);
   for (const [service, target] of [["OpenAI", "OpenAI"], ["Codex", "OpenAI"], ["Claude", "Anthropic"], ["Anthropic API", "Anthropic"], ["Perplexity", "通用 AI"], ["Gemini", "Google"]]) {
     assert.equal(report.domainChecks.find((check) => check.service === service).target, target, service);
+  }
+  for (const service of ["DeepSeek", "Doubao", "Kimi", "Tongyi", "Zhipu"]) {
+    assert.equal(report.domainChecks.find((check) => check.service === service).target, "国内 AI", service);
+  }
+  for (const service of ["Kimi overseas", "MiniMax overseas", "Coze / Cici", "Trae"]) {
+    assert.equal(report.domainChecks.find((check) => check.service === service).target, "通用 AI", service);
   }
   assert.equal(report.processChecks.find(({ process }) => process === "Codex").target, "OpenAI");
   assert.equal(report.processChecks.find(({ process }) => process === "Claude").target, "Anthropic");
