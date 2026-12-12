@@ -106,7 +106,7 @@
     },
     {
       "name": "cn_ai",
-      "target": "国内 AI",
+      "target": "DIRECT",
       "no_resolve": true,
       "inputs": [
         {"input": "MetaCubeX/meta-rules-dat", "path": "geo/geosite/category-ai-cn.yaml"}
@@ -182,7 +182,7 @@
     },
     {
       "name": "cn_services",
-      "target": "国内服务",
+      "target": "DIRECT",
       "no_resolve": true,
       "inputs": [
         {"input": "MetaCubeX/meta-rules-dat", "path": "geo/geosite/apple-cn.yaml"},

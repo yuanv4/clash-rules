@@ -107,8 +107,8 @@ Amy 等要求手动开启访问窗口、限制出口 IP 的订阅，更新官方
 - `自动选择` 排除中国大陆标签，`非港澳自动` 另排除香港和澳门标签，`手动固定` 保留任意地区。三个池均排除订阅信息和项目 Tailscale 节点，没有候选节点时使用 `REJECT`。`沪日01` 等国内入口中转名称仍可进入自动池。
 - 官方 `rules` 被项目规则替换，项目 `MATCH` 位于最后。
 - Google 与 Gemini 共用 `Google` 组。`Google`、`OpenAI` 和 `Anthropic` 各自手动固定一个美国节点，排除中国大陆、香港、澳门标签、订阅信息和项目 Tailscale 节点，没有候选节点时使用 `REJECT`。
-- `通用 AI` 默认 `非港澳自动`，可选 `手动固定`。`国内 AI` 默认 `DIRECT`，可选 `自动选择`。国内 AI 规则在 Google 和通用 AI 之前匹配。上游覆盖的 Kimi、MiniMax、Qwen 和 Moonshot 海外域名仍走 `通用 AI`。
-- 广告和成人内容默认 `REJECT`，国内服务默认 `DIRECT`。
+- `通用 AI` 默认 `非港澳自动`，可选 `手动固定`。`cn_ai` 国内 AI 直接使用内置 `DIRECT`，不创建代理组。国内 AI 规则在 Google 和通用 AI 之前匹配。上游覆盖的 Kimi、MiniMax、Qwen 和 Moonshot 海外域名仍走 `通用 AI`。
+- 广告和成人内容默认 `REJECT`。`cn_services` 覆盖 Apple CN、Microsoft CN 和国内游戏 CDN，直接使用内置 `DIRECT`，不创建代理组，并先于 `foreign_services` 匹配。
 - `流媒体服务`、`Steam` 和 `国外服务` 默认 `自动选择`，可选 `非港澳自动`、`手动固定` 或 `DIRECT`。Steam 国内下载与 CDN 规则先匹配并走 `DIRECT`。
 - 漏网组默认 `DIRECT`，可选 `自动选择` 或 `非港澳自动`。
 - 不启用 Tailscale 的版本不添加项目 Tailscale 节点、组和路由。

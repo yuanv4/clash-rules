@@ -83,7 +83,7 @@ const main = async () => {
     assert.equal(check.target, ["Claude", "Anthropic API"].includes(check.service) ? "Anthropic" : "OpenAI", check.service);
   }
   for (const check of domainChecks.filter(({ service }) => Object.hasOwn(domesticProbes, service))) {
-    assert.equal(check.target, "国内 AI", check.service);
+    assert.equal(check.target, "DIRECT", check.service);
   }
   for (const check of domainChecks.filter(({ service }) => ["Gemini", "Google AI Studio", "NotebookLM"].includes(service))) {
     assert.equal(check.target, "Google", check.service);

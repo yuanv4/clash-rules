@@ -4,13 +4,15 @@
 
 `自动选择` 排除中国大陆标签，`非港澳自动` 另排除香港和澳门标签。两个池自动测速，保留台湾、日本、新加坡、美国及其他符合条件的节点。`沪日01` 等国内入口中转名称仍可进入自动池。`手动固定` 可选择任意地区。三个池均排除订阅信息和项目 Tailscale 节点，没有候选节点时使用 `REJECT`。
 
-| 代理组 | 选择方式 | 主要范围 |
+| 路由目标 | 选择方式 | 主要范围 |
 | --- | --- | --- |
 | `Google` | 手动固定美国节点 | Google 域名和 IP、Gemini、AI Studio、NotebookLM，以及上游覆盖的其他 Google AI 服务和 Antigravity |
 | `OpenAI` | 手动固定美国节点 | ChatGPT、OpenAI API、Codex、Sora |
 | `Anthropic` | 手动固定美国节点 | Claude、Anthropic API、Claude Code、Cowork |
 | `通用 AI` | 默认 `非港澳自动`，可选 `手动固定` | 其余海外 AI 服务 |
-| `国内 AI` | 默认 `DIRECT`，可选 `自动选择` | DeepSeek、豆包、Kimi 国内版、通义、智谱等国内 AI |
+| `DIRECT` | `cn_ai` 直接使用内置直连，不创建代理组 | DeepSeek、豆包、Kimi 国内版、通义、智谱等国内 AI |
+
+`cn_services` 覆盖 Apple CN、Microsoft CN 和国内游戏 CDN，直接使用内置 `DIRECT`，不创建代理组。该规则集先于 `foreign_services` 匹配。
 
 三个美国专属组没有符合条件的节点时使用 `REJECT`。客户端支持进程识别时，进程规则覆盖对应应用的连接。
 
@@ -18,7 +20,7 @@
 
 Google 与 Gemini 共用 `google` 规则集和 `Google` 手动代理组。该规则集位于通用 AI 和国外服务规则之前，直连、广告、成人内容等前置规则仍然优先。
 
-- `cn_ai` 仅使用 [MetaCubeX category-ai-cn](https://github.com/MetaCubeX/meta-rules-dat/blob/meta/geo/geosite/category-ai-cn.yaml)，目标为 `国内 AI`。不合并 VPSDance 的 `cn.yaml`。
+- `cn_ai` 仅使用 [MetaCubeX category-ai-cn](https://github.com/MetaCubeX/meta-rules-dat/blob/meta/geo/geosite/category-ai-cn.yaml)，目标为内置 `DIRECT`，不创建代理组。不合并 VPSDance 的 `cn.yaml`。
 - `google` 按顺序合并 [MetaCubeX google-gemini](https://github.com/MetaCubeX/meta-rules-dat/blob/meta/geo/geosite/google-gemini.yaml)、[VPSDance google-ai](https://github.com/VPSDance/ai-proxy-rules/blob/main/rules/clash/google-ai.yaml)、[MetaCubeX Google 域名](https://github.com/MetaCubeX/meta-rules-dat/blob/meta/geo/geosite/google.yaml) 和 [MetaCubeX Google IP](https://github.com/MetaCubeX/meta-rules-dat/blob/meta/geo/geoip/google.yaml)。
 - `openai` 和 `anthropic` 分别合并 MetaCubeX 的 [openai](https://github.com/MetaCubeX/meta-rules-dat/blob/meta/geo/geosite/openai.yaml)、[anthropic](https://github.com/MetaCubeX/meta-rules-dat/blob/meta/geo/geosite/anthropic.yaml) 域名规则和 VPSDance 的 [openai](https://github.com/VPSDance/ai-proxy-rules/blob/main/rules/clash/openai.yaml)、[anthropic](https://github.com/VPSDance/ai-proxy-rules/blob/main/rules/clash/anthropic.yaml) 进程及 IP 规则。
 - 通用 AI 合并 [VPSDance global](https://github.com/VPSDance/ai-proxy-rules/blob/main/rules/clash/global.yaml)、[Sukka Apple Intelligence](https://github.com/SukkaLab/ruleset.skk.moe/blob/master/Clash/non_ip/apple_intelligence.txt) 和 [MetaCubeX category-ai-!cn](https://github.com/MetaCubeX/meta-rules-dat/blob/meta/geo/geosite/category-ai-!cn.yaml)。

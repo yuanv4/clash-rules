@@ -329,7 +329,7 @@ test("sources.json orders domestic and overseas AI, Steam, and service providers
   assert.deepEqual(adultContentProvider.inputs.map((input) => input.inputFormat), ["clash-yaml"]);
 
   const domesticAiProvider = normalized.providers.find(({ name }) => name === "cn_ai");
-  assert.equal(domesticAiProvider.target, "国内 AI");
+  assert.equal(domesticAiProvider.target, "DIRECT");
   assert.equal(domesticAiProvider.noResolve, true);
   assert.deepEqual(domesticAiProvider.inputs.map((input) => input.sourceUrl), [
     "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-cn.yaml",
@@ -392,7 +392,7 @@ test("sources.json orders domestic and overseas AI, Steam, and service providers
 
   const domesticProvider = normalized.providers.find(({ name }) => name === "cn_services");
   assert.equal(domesticProvider.name, "cn_services");
-  assert.equal(domesticProvider.target, "国内服务");
+  assert.equal(domesticProvider.target, "DIRECT");
   assert.equal(domesticProvider.noResolve, true);
   assert.deepEqual(domesticProvider.inputs.map((input) => input.sourceUrl), [
     "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple-cn.yaml",

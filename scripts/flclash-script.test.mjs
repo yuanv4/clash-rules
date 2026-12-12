@@ -13,10 +13,10 @@ const legacyPrefix = "[clash-rules] ";
 const qureBase = "https://raw.githubusercontent.com/Koolson/Qure/b16b260625f873266f6a6a9b88710132774997b8/IconSet/Color";
 const dashboardBase = "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/23fc02e7710a66e0c774989f6e78372e9b6c2e15/png";
 const icons = {
-  "非港澳自动": `${qureBase}/World_Map.png`, "手动固定": `${qureBase}/Proxy.png`, "国内 AI": `${qureBase}/Bot.png`,
+  "非港澳自动": `${qureBase}/World_Map.png`, "手动固定": `${qureBase}/Proxy.png`,
   "自动选择": `${qureBase}/Auto.png`, "广告过滤": `${qureBase}/Advertising.png`, "成人内容": `${qureBase}/Reject.png`,
   "Google": `${dashboardBase}/google.png`, "OpenAI": `${dashboardBase}/chatgpt.png`, "Anthropic": `${dashboardBase}/anthropic.png`,
-  "通用 AI": `${qureBase}/AI.png`, "流媒体服务": `${qureBase}/Streaming.png`, "Steam": `${dashboardBase}/steam.png`, "国内服务": `${qureBase}/China.png`,
+  "通用 AI": `${qureBase}/AI.png`, "流媒体服务": `${qureBase}/Streaming.png`, "Steam": `${dashboardBase}/steam.png`,
   "国外服务": `${qureBase}/Global.png`, "漏网之鱼": `${qureBase}/Final.png`, Tailscale: `${dashboardBase}/tailscale-light.png`,
 };
 const files = { "flclash.js": "off", "flclash-desktop.js": "interface", "flclash-android.js": "tsnet", "flclash-both.js": "both" };
@@ -36,6 +36,8 @@ for (const [filename, mode] of Object.entries(files)) {
       assert.equal(result["proxy-groups"].find((group) => group.name === name).icon, url, name);
     }
     assert.ok([...groupNames].every((name) => !name.startsWith(legacyPrefix)));
+    assert.ok(!groupNames.has("国内 AI"));
+    assert.ok(!groupNames.has("国内服务"));
     assert.deepEqual(Object.keys(result["rule-providers"]), source.providers.map(({ name }) => name));
     assert.ok(Object.keys(result["rule-providers"]).every((name) => !name.startsWith(legacyPrefix)));
     const outboundNames = new Set([...groupNames, ...result.proxies.map(({ name }) => name), "DIRECT", "REJECT"]);
@@ -49,6 +51,9 @@ for (const [filename, mode] of Object.entries(files)) {
       assert.ok(!rule.includes(legacyPrefix), rule);
       assert.ok(outboundNames.has(parts[0] === "MATCH" ? parts[1] : parts[2]), rule);
     }
+    assert.ok(result.rules.includes("RULE-SET,cn_ai,DIRECT,no-resolve"));
+    assert.ok(result.rules.includes("RULE-SET,cn_services,DIRECT,no-resolve"));
+    assert.deepEqual(result.rules.filter((rule) => rule.startsWith("RULE-SET,")), source.providers.map(({ name, target, no_resolve }) => `RULE-SET,${name},${target}${no_resolve ? ",no-resolve" : ""}`));
     assert.ok(result.rules.includes("RULE-SET,steam_cn,DIRECT,no-resolve"));
     assert.ok(result.rules.includes("RULE-SET,steam,Steam,no-resolve"));
     const providerOrder = ["steam_cn", "steam", "cn_services", "foreign_services"].map((name) => result.rules.findIndex((rule) => rule.startsWith("RULE-SET," + name + ",")));
@@ -208,7 +213,7 @@ test("exit pools and business policies follow routing requirements", () => {
     for (const node of [...mainland, ...hkMo, ...fakeAndTailscale, "CN01-US01", "HK01-US", "MO01-US01", "美国 剩余流量", "TW01", "JP01", "SG01", "DE01", "无地区标签"]) assert.ok(!selected(g, node), name + ": " + node);
   }
   assert.equal(result["rule-providers"].google.url, `${source.release_base_url}/rules/google.yaml`);
-  assert.ok(result.rules.includes("RULE-SET,cn_ai,国内 AI,no-resolve"));
+  assert.ok(result.rules.includes("RULE-SET,cn_ai,DIRECT,no-resolve"));
   const nonHkMo = group("非港澳自动");
   assert.equal(nonHkMo.type, "url-test");
   assert.equal(nonHkMo.lazy, true);
@@ -229,7 +234,6 @@ test("exit pools and business policies follow routing requirements", () => {
   assert.deepEqual(result["proxy-groups"].slice(0, 4).map(({ name }) => name), [source.proxy_group, "非港澳自动", "手动固定", "Tailscale"]);
   const expectedPolicies = [
     ["通用 AI", ["非港澳自动", "手动固定"]],
-    ...["国内 AI", "国内服务"].map((name) => [name, ["DIRECT", source.proxy_group]]),
     ...["流媒体服务", "Steam", "国外服务"].map((name) => [name, [source.proxy_group, "非港澳自动", "手动固定", "DIRECT"]]),
     ...["广告过滤", "成人内容"].map((name) => [name, ["REJECT", "DIRECT"]]),
     ["漏网之鱼", ["DIRECT", source.proxy_group, "非港澳自动"]],

@@ -42,7 +42,7 @@ test("audit CLI separates domestic and overseas AI and rejects missing dedicated
     assert.equal(report.domainChecks.find((check) => check.service === service).target, target, service);
   }
   for (const service of ["DeepSeek", "Doubao", "Kimi", "Tongyi", "Zhipu"]) {
-    assert.equal(report.domainChecks.find((check) => check.service === service).target, "国内 AI", service);
+    assert.equal(report.domainChecks.find((check) => check.service === service).target, "DIRECT", service);
   }
   for (const service of ["Kimi overseas", "MiniMax overseas", "Coze / Cici", "Trae"]) {
     assert.equal(report.domainChecks.find((check) => check.service === service).target, "通用 AI", service);
