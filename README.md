@@ -56,7 +56,7 @@ Steam 下载和国内 CDN 流量走 `DIRECT`，Steam 网页和社区流量走 `S
 
 `cn_ai` 国内 AI 和 `cn_services` 国内服务直接使用内置 `DIRECT`，不创建代理组。`cn_services` 覆盖 Apple CN、Microsoft CN 和国内游戏 CDN，并先于 `foreign_services` 匹配。国内 AI 仅采用 MetaCubeX 的国内 AI 分类，`qwen.ai`、`moonshot.ai`、`kimi.ai`、`minimax.io` 等上游覆盖的海外版本继续进入 `通用 AI`。`流媒体服务`、`Steam` 和 `国外服务` 默认使用 `自动选择`，也可选择 `非港澳自动`、`手动固定` 或 `DIRECT`。广告和成人内容默认 `REJECT`。漏网组默认 `DIRECT`，另提供两个自动池。
 
-品牌组使用固定版本的 [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/tree/23fc02e7710a66e0c774989f6e78372e9b6c2e15/png)，功能组使用固定版本的 [Qure Color](https://github.com/Koolson/Qure/tree/b16b260625f873266f6a6a9b88710132774997b8/IconSet/Color)，以统一各自的图标风格。品牌图形由社区维护。图标映射更新并发布后，在 FlClash 同步扩展脚本。
+`Tailscale` 使用官方深色圆角图标 [https://tailscale.com/favicon.png](https://tailscale.com/favicon.png)，在浅色和深色背景下均保持对比度。其他品牌组使用固定版本的 [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/tree/23fc02e7710a66e0c774989f6e78372e9b6c2e15/png)，功能组使用固定版本的 [Qure Color](https://github.com/Koolson/Qure/tree/b16b260625f873266f6a6a9b88710132774997b8/IconSet/Color)。图标映射更新并发布后，在 FlClash 同步扩展脚本。
 
 `Google` 手动组同时处理 Google 与 Gemini 流量，合并 MetaCubeX `google-gemini`、VPSDance `google-ai` 及 MetaCubeX Google 域名和 IP 规则。该组优先于通用 AI 和国外服务，广告、成人内容等前置规则仍然优先。OpenAI 与 Anthropic 各有专属域名、进程和网络规则，优先于通用 AI；开发服务并入国外服务。详见 [AI 分流范围](docs/ai-routing.md) 和 [自定义规则](docs/custom-rules.md)。
 

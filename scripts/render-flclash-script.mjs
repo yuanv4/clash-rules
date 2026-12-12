@@ -23,7 +23,7 @@ const GROUP_ICONS = {
   "Steam": `${DASHBOARD_ICON_BASE}/steam.png`,
   "国外服务": `${QURE_ICON_BASE}/Global.png`,
   "漏网之鱼": `${QURE_ICON_BASE}/Final.png`,
-  Tailscale: `${DASHBOARD_ICON_BASE}/tailscale-light.png`,
+  Tailscale: "https://tailscale.com/favicon.png",
 };
 const FALLBACK_GROUP_ICON = `${QURE_ICON_BASE}/Global.png`;
 const FAKE_NODE_ALT =

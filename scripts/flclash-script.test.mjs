@@ -17,7 +17,7 @@ const icons = {
   "自动选择": `${qureBase}/Auto.png`, "广告过滤": `${qureBase}/Advertising.png`, "成人内容": `${qureBase}/Reject.png`,
   "Google": `${dashboardBase}/google.png`, "OpenAI": `${dashboardBase}/chatgpt.png`, "Anthropic": `${dashboardBase}/anthropic.png`,
   "通用 AI": `${qureBase}/AI.png`, "流媒体服务": `${qureBase}/Streaming.png`, "Steam": `${dashboardBase}/steam.png`,
-  "国外服务": `${qureBase}/Global.png`, "漏网之鱼": `${qureBase}/Final.png`, Tailscale: `${dashboardBase}/tailscale-light.png`,
+  "国外服务": `${qureBase}/Global.png`, "漏网之鱼": `${qureBase}/Final.png`, Tailscale: "https://tailscale.com/favicon.png",
 };
 const files = { "flclash.js": "off", "flclash-desktop.js": "interface", "flclash-android.js": "tsnet", "flclash-both.js": "both" };
 const run = (script, config) => JSON.parse(JSON.stringify(vm.runInNewContext(`${script}; main`)(config)));

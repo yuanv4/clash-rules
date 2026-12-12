@@ -13,7 +13,7 @@
 | [flclash-android.js](https://raw.githubusercontent.com/yuanv4/clash-rules/release/scripts/flclash-android.js) | 内嵌 tsnet | 在支持该出站的 FlClash 内核中直接连接 Tailnet |
 | [flclash-both.js](https://raw.githubusercontent.com/yuanv4/clash-rules/release/scripts/flclash-both.js) | 同时提供两者 | 需要在同一组内手动切换两种出口 |
 
-所有版本都公开发布，不包含机场 URL、节点凭据或 Tailscale auth key。品牌组使用固定版本的 [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/tree/23fc02e7710a66e0c774989f6e78372e9b6c2e15/png)，功能组使用固定版本的 [Qure Color](https://github.com/Koolson/Qure/tree/b16b260625f873266f6a6a9b88710132774997b8/IconSet/Color)，以统一各自的图标风格。品牌图形由社区维护。图标映射更新并发布后，在 FlClash 同步脚本。
+所有版本都公开发布，不包含机场 URL、节点凭据或 Tailscale auth key。`Tailscale` 使用官方深色圆角图标 [https://tailscale.com/favicon.png](https://tailscale.com/favicon.png)，在浅色和深色背景下均保持对比度。其他品牌组使用固定版本的 [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/tree/23fc02e7710a66e0c774989f6e78372e9b6c2e15/png)，功能组使用固定版本的 [Qure Color](https://github.com/Koolson/Qure/tree/b16b260625f873266f6a6a9b88710132774997b8/IconSet/Color)。图标映射更新并发布后，在 FlClash 同步脚本。
 
 ## 导入与绑定
 
