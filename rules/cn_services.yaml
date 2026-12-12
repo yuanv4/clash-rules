@@ -3,10 +3,8 @@
 # License 1 [MetaCubeX/meta-rules-dat]: GPL-3.0 (https://github.com/MetaCubeX/meta-rules-dat/blob/master/LICENSE)
 # Source 2 [MetaCubeX/meta-rules-dat]: https://github.com/MetaCubeX/meta-rules-dat (https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft@cn.yaml)
 # License 2 [MetaCubeX/meta-rules-dat]: GPL-3.0 (https://github.com/MetaCubeX/meta-rules-dat/blob/master/LICENSE)
-# Source 3 [MetaCubeX/meta-rules-dat]: https://github.com/MetaCubeX/meta-rules-dat (https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/steam@cn.yaml)
+# Source 3 [MetaCubeX/meta-rules-dat]: https://github.com/MetaCubeX/meta-rules-dat (https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-games@cn.yaml)
 # License 3 [MetaCubeX/meta-rules-dat]: GPL-3.0 (https://github.com/MetaCubeX/meta-rules-dat/blob/master/LICENSE)
-# Source 4 [MetaCubeX/meta-rules-dat]: https://github.com/MetaCubeX/meta-rules-dat (https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-games@cn.yaml)
-# License 4 [MetaCubeX/meta-rules-dat]: GPL-3.0 (https://github.com/MetaCubeX/meta-rules-dat/blob/master/LICENSE)
 payload:
   - "DOMAIN-SUFFIX,a1.mzstatic.com"
   - "DOMAIN-SUFFIX,a2.mzstatic.com"
@@ -257,6 +255,7 @@ payload:
   - "DOMAIN-SUFFIX,volic.download.prss.microsoft.com"
   - "DOMAIN-SUFFIX,vz.download.prss.microsoft.com"
   - "DOMAIN-SUFFIX,windbg.download.prss.microsoft.com"
+  - "DOMAIN-SUFFIX,xboxlive.cn"
   - "DOMAIN-SUFFIX,21vbc.com"
   - "DOMAIN-SUFFIX,21vbluecloud.com"
   - "DOMAIN-SUFFIX,21vbluecloud.net"
@@ -361,7 +360,6 @@ payload:
   - "DOMAIN-SUFFIX,vscode.download.prss.microsoft.com"
   - "DOMAIN-SUFFIX,microsoftnews.cn"
   - "DOMAIN-SUFFIX,msn.cn"
-  - "DOMAIN-SUFFIX,xboxlive.cn"
   - "DOMAIN-SUFFIX,steamserver.net"
   - "DOMAIN-SUFFIX,steamusercontent.com"
   - "DOMAIN-SUFFIX,csgo.com.cn"
@@ -381,7 +379,6 @@ payload:
   - "DOMAIN-SUFFIX,xz.pphimalayanrt.com"
   - "DOMAIN-SUFFIX,steamchina.com"
   - "DOMAIN-SUFFIX,gstore.val.manlaxy.com"
-  - "DOMAIN-SUFFIX,gog.qtlglb.com"
   - "DOMAIN-SUFFIX,legendofzelda.cn"
   - "DOMAIN-SUFFIX,legendofzelda.com.cn"
   - "DOMAIN-SUFFIX,miitomo.com.cn"
@@ -394,7 +391,8 @@ payload:
   - "DOMAIN-SUFFIX,mariokart.cn"
   - "DOMAIN-SUFFIX,mariokart.com.cn"
   - "DOMAIN-SUFFIX,supermariobros.com.cn"
-  - "DOMAIN-SUFFIX,yostar.cn"
   - "DOMAIN-SUFFIX,bluearchive-cn.com"
+  - "DOMAIN-SUFFIX,yostar.cn"
   - "DOMAIN-SUFFIX,leagueoflegends.cn"
   - "DOMAIN-SUFFIX,lpl.com.cn"
+  - "DOMAIN-SUFFIX,gog.qtlglb.com"
