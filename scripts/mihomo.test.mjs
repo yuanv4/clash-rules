@@ -17,15 +17,13 @@ const usGroups = ["Google", "OpenAI", "Anthropic"];
 const cases = [
   { names: ["US01", "TW01", "JP01", "SG01", "DE01", "CN01-US01", "HK01-US01", "MO01-US01", "美国 剩余流量", "TAILSCALE"], provider: ["USA 02", "美国 03", "🇺🇸 04", "United States 05", "China-US01", "🇨🇳 美国", "Hong Kong 美国", "澳门 美国", "TAILSCALE-DIRECT"], groups: usGroups, expected: ["美区故障转移", "US01", "USA 02", "美国 03", "🇺🇸 04", "United States 05"].sort(), fallback: ["US01", "USA 02", "美国 03", "🇺🇸 04", "United States 05"].sort() },
   { names: ["TW01", "JP01", "SG01", "DE01", "CN01-US01", "HK01-US01", "MO01-US01"], groups: usGroups, expected: ["美区故障转移"], fallback: ["REJECT"] },
-  { names: ["TW01", "JP01", "SG01", "US01", "DE01", "CN01", "HK01", "MO01", "TAILSCALE"], provider: ["无地区标签", "沪日01", "中国 01", "香港中转-美国01", "澳门 01", "美国 剩余流量", "TAILSCALE-DIRECT"], groups: ["非港澳自动"], expected: ["TW01", "JP01", "SG01", "US01", "DE01", "无地区标签", "沪日01"].sort() },
-  { names: ["CN01", "中国 01", "HK01-US01", "MO01", "TAILSCALE"], provider: ["剩余流量", "TAILSCALE-DIRECT"], groups: ["非港澳自动"], expected: ["REJECT"] },
   { names: ["CN01", "CHN 02", "中国 03", "🇨🇳 04", "China 05", "Mainland 06", "回国 07", "HK01", "MO01", "TW01", "JP01", "SG01", "US01", "沪日01", "TAILSCALE"], provider: ["DE01", "无地区标签", "香港中转-美国01", "美国 剩余流量", "TAILSCALE-DIRECT"], groups: [source.proxy_group], expected: ["HK01", "MO01", "TW01", "JP01", "SG01", "US01", "沪日01", "DE01", "无地区标签", "香港中转-美国01"].sort() },
   { names: ["CN01", "中国 01", "剩余流量", "TAILSCALE"], provider: ["到期时间 2027", "TAILSCALE-DIRECT"], groups: [source.proxy_group], expected: ["REJECT"] },
   { names: ["CN01", "HK01", "MO01", "US01", "TW01", "JP01", "SG01", "DE01", "TAILSCALE"], provider: ["无地区标签", "中国 01", "香港 01", "剩余流量", "TAILSCALE-DIRECT"], groups: ["节点选择"], expected: ["CN01", "HK01", "MO01", "US01", "TW01", "JP01", "SG01", "DE01", "无地区标签", "中国 01", "香港 01"].sort() },
   { names: ["剩余流量", "TAILSCALE"], provider: ["TAILSCALE-DIRECT"], groups: ["节点选择"], expected: ["REJECT"] },
-  { names: ["US01", "JP01", "HK01"], groups: ["通用 AI"], expected: ["非港澳自动", "节点选择"].sort() },
+  { names: ["US01", "JP01", "HK01"], groups: ["通用 AI", "流媒体服务", "Steam", "国外服务", "漏网之鱼"], expected: [source.proxy_group, "节点选择", "DIRECT"], defaults: { "通用 AI": "节点选择", "流媒体服务": source.proxy_group, Steam: source.proxy_group, "国外服务": source.proxy_group, "漏网之鱼": "DIRECT" } },
 ];
-for (const { names, provider = [], groups, expected, fallback } of cases) {
+for (const { names, provider = [], groups, expected, fallback, defaults } of cases) {
   test(`Mihomo enforces ${groups.join(", ")} membership: ${[...names, ...provider].join(", ")}`, { skip: !process.env.MIHOMO_PATH }, async () => {
     const root = await mkdtemp(path.join(os.tmpdir(), "clash-core-test-"));
     let child;
@@ -72,7 +70,8 @@ for (const { names, provider = [], groups, expected, fallback } of cases) {
       }
       assert.ok(proxies, "Mihomo did not initialize the requested groups");
       for (const group of groups) {
-        assert.deepEqual([...proxies[group].all].sort(), expected, group);
+        assert.deepEqual(defaults ? proxies[group].all : [...proxies[group].all].sort(), expected, group);
+        if (defaults) assert.equal(proxies[group].now, defaults[group], group);
         if (fallback) assert.equal(proxies[group].now, "美区故障转移", group);
       }
       if (fallback) {

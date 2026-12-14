@@ -42,20 +42,21 @@
 
 Steam 下载和国内 CDN 流量走 `DIRECT`，Steam 网页和社区流量走 `Steam` 组，默认使用 `自动选择`。
 
-分组分为基础出口池和业务组。四个基础出口池排在最前，Tailscale 组随后按版本出现，业务组按规则首次匹配顺序排列，漏网组置后。
+分组分为基础出口池和业务组。三个基础出口池排在最前，Tailscale 组随后按版本出现，业务组按规则首次匹配顺序排列，漏网组置后。
 
 | 基础出口池 | 候选节点 |
 | --- | --- |
 | `自动选择` | 自动测速，排除中国大陆标签 |
-| `非港澳自动` | 自动测速，排除中国大陆、香港和澳门标签 |
 | `美区故障转移` | `type: fallback`，仅含美国节点，节点故障自动切换 |
 | `节点选择` | 手动选择任意地区节点 |
 
-四个出口池均排除订阅信息和项目 Tailscale 节点，没有候选节点时使用 `REJECT`。`美区故障转移` 另排除中国大陆、香港和澳门标签，无美区节点时使用 `REJECT`。`沪日01` 等国内入口中转名称仍可进入自动池。名称标签不能证明真实出口位置。
+三个出口池均排除订阅信息和项目 Tailscale 节点，没有候选节点时使用 `REJECT`。`美区故障转移` 另排除中国大陆、香港和澳门标签，无美区节点时使用 `REJECT`。`沪日01` 等国内入口中转名称仍可进入自动池。名称标签不能证明真实出口位置。
 
-`Google`、`OpenAI` 和 `Anthropic` 保持 `select`，默认使用共享的 `美区故障转移`，保留全部符合筛选条件的美国单节点供手动固定。三个组均排除中国大陆、香港、澳门标签、订阅信息和项目 Tailscale 节点。无美区节点时经 `美区故障转移` 使用 `REJECT`。`通用 AI` 默认使用 `非港澳自动`，也可选择 `节点选择`。
+`Google`、`OpenAI` 和 `Anthropic` 保持 `select`，默认使用共享的 `美区故障转移`，保留全部符合筛选条件的美国单节点供手动固定。三个组均排除中国大陆、香港、澳门标签、订阅信息和项目 Tailscale 节点。无美区节点时经 `美区故障转移` 使用 `REJECT`。
 
-`cn_ai` 国内 AI 和 `cn_services` 国内服务直接使用内置 `DIRECT`，不创建代理组。`cn_services` 覆盖 Apple CN、Microsoft CN 和国内游戏 CDN，并先于 `foreign_services` 匹配。国内 AI 仅采用 MetaCubeX 的国内 AI 分类，`qwen.ai`、`moonshot.ai`、`kimi.ai`、`minimax.io` 等上游覆盖的海外版本继续进入 `通用 AI`。`流媒体服务`、`Steam` 和 `国外服务` 默认使用 `自动选择`，也可选择 `非港澳自动`、`节点选择` 或 `DIRECT`。广告和成人内容默认 `REJECT`。漏网组默认 `DIRECT`，另提供 `自动选择`、`非港澳自动` 和 `节点选择`。
+`通用 AI`、`流媒体服务`、`Steam`、`国外服务` 和 `漏网之鱼` 的选项顺序均为 `["自动选择", "节点选择", "DIRECT"]`。`通用 AI` 默认 `节点选择`，`漏网之鱼` 默认 `DIRECT`，其余三个组默认 `自动选择`。
+
+`cn_ai` 国内 AI 和 `cn_services` 国内服务直接使用内置 `DIRECT`，不创建代理组。`cn_services` 覆盖 Apple CN、Microsoft CN 和国内游戏 CDN，并先于 `foreign_services` 匹配。国内 AI 仅采用 MetaCubeX 的国内 AI 分类，`qwen.ai`、`moonshot.ai`、`kimi.ai`、`minimax.io` 等上游覆盖的海外版本继续进入 `通用 AI`。广告和成人内容默认 `REJECT`。
 
 `Tailscale` 使用官方深色圆角图标 [https://tailscale.com/favicon.png](https://tailscale.com/favicon.png)，在浅色和深色背景下均保持对比度。其他品牌组使用固定版本的 [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/tree/23fc02e7710a66e0c774989f6e78372e9b6c2e15/png)，功能组使用固定版本的 [Qure Color](https://github.com/Koolson/Qure/tree/b16b260625f873266f6a6a9b88710132774997b8/IconSet/Color)。图标映射更新并发布后，在 FlClash 同步扩展脚本。
 

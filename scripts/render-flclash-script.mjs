@@ -11,7 +11,6 @@ const QURE_ICON_BASE = "https://raw.githubusercontent.com/Koolson/Qure/b16b26062
 const DASHBOARD_ICON_BASE = "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/23fc02e7710a66e0c774989f6e78372e9b6c2e15/png";
 const GROUP_ICONS = {
   "自动选择": `${QURE_ICON_BASE}/Auto.png`,
-  "非港澳自动": `${QURE_ICON_BASE}/World_Map.png`,
   "美区故障转移": `${QURE_ICON_BASE}/United_States.png`,
   "节点选择": `${QURE_ICON_BASE}/Proxy.png`,
   "广告过滤": `${QURE_ICON_BASE}/Advertising.png`,
@@ -51,7 +50,6 @@ export function buildRoutingExtension(source, tailscaleMode = "off") {
   const ruleProviders = {};
   const groups = [
     { name: auto, type: "url-test", url: TEST_URL, interval: 300, tolerance: 50, "include-all": true, "exclude-filter": AUTO_EXCLUDE_PATTERN, "empty-fallback": "REJECT" },
-    { name: "非港澳自动", type: "url-test", url: TEST_URL, interval: 300, tolerance: 50, lazy: true, "include-all": true, "exclude-filter": NON_CN_HK_MO_EXCLUDE_PATTERN, "empty-fallback": "REJECT" },
     { name: "美区故障转移", type: "fallback", url: TEST_URL, interval: 120, timeout: 5000, "max-failed-times": 3, lazy: true, "include-all": true, filter: US_REGION_PATTERN, "exclude-filter": NON_CN_HK_MO_EXCLUDE_PATTERN, "empty-fallback": "REJECT" },
     { name: "节点选择", type: "select", "include-all": true, "exclude-filter": NODE_EXCLUDE_PATTERN, "empty-fallback": "REJECT" },
   ];
@@ -61,9 +59,9 @@ export function buildRoutingExtension(source, tailscaleMode = "off") {
     "Google": { type: "select", url: "https://gemini.google.com/app", proxies: ["美区故障转移"], "default-selected": "美区故障转移", filter: US_REGION_PATTERN, "exclude-filter": NON_CN_HK_MO_EXCLUDE_PATTERN, "include-all": true, "empty-fallback": "REJECT" },
     "OpenAI": { type: "select", url: "https://chatgpt.com/", proxies: ["美区故障转移"], "default-selected": "美区故障转移", filter: US_REGION_PATTERN, "exclude-filter": NON_CN_HK_MO_EXCLUDE_PATTERN, "include-all": true, "empty-fallback": "REJECT" },
     "Anthropic": { type: "select", url: "https://claude.ai/", proxies: ["美区故障转移"], "default-selected": "美区故障转移", filter: US_REGION_PATTERN, "exclude-filter": NON_CN_HK_MO_EXCLUDE_PATTERN, "include-all": true, "empty-fallback": "REJECT" },
-    "通用 AI": { type: "select", proxies: ["非港澳自动", "节点选择"], "default-selected": "非港澳自动" },
+    "通用 AI": { type: "select", proxies: [auto, "节点选择", "DIRECT"], "default-selected": "节点选择" },
   };
-  const overseasPolicy = { type: "select", proxies: [auto, "非港澳自动", "节点选择", "DIRECT"], "default-selected": auto };
+  const overseasPolicy = { type: "select", proxies: [auto, "节点选择", "DIRECT"], "default-selected": auto };
   const rules = [];
   if (tailscaleMode !== "off") {
     const nodes = [];
@@ -73,7 +71,7 @@ export function buildRoutingExtension(source, tailscaleMode = "off") {
     rules.push("IP-CIDR,100.64.0.0/10,Tailscale,no-resolve", "IP-CIDR,100.100.100.100/32,Tailscale,no-resolve", "DOMAIN-SUFFIX,ts.net,Tailscale");
   }
   for (const target of new Set(source.providers.map((p) => p.target))) {
-    if (BUILTINS.has(target) || [auto, "非港澳自动", "美区故障转移", "节点选择"].includes(target)) continue;
+    if (BUILTINS.has(target) || [auto, "美区故障转移", "节点选择"].includes(target)) continue;
     groups.push({ name: target, ...(Object.hasOwn(policies, target) ? policies[target] : overseasPolicy) });
   }
   for (const provider of source.providers) {
@@ -82,7 +80,7 @@ export function buildRoutingExtension(source, tailscaleMode = "off") {
     ruleProviders[provider.name] = { type: "http", behavior, format: behavior === "domain" ? "text" : "yaml", interval: 86400, url: `${source.release_base_url}/rules/${provider.name}.${extension}`, path: `./rules/${provider.name}.${extension}` };
     rules.push(`RULE-SET,${provider.name},${provider.target}${provider.no_resolve ? ",no-resolve" : ""}`);
   }
-  groups.push({ name: "漏网之鱼", type: "select", proxies: ["DIRECT", auto, "非港澳自动", "节点选择"], "default-selected": "DIRECT" });
+  groups.push({ name: "漏网之鱼", type: "select", proxies: [auto, "节点选择", "DIRECT"], "default-selected": "DIRECT" });
   rules.push("MATCH,漏网之鱼");
   return { ruleProviders, groups: groups.map((group) => ({ ...group, icon: Object.hasOwn(GROUP_ICONS, group.name) ? GROUP_ICONS[group.name] : FALLBACK_GROUP_ICON })), rules, tailscaleMode };
 }

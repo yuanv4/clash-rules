@@ -13,7 +13,7 @@ const legacyPrefix = "[clash-rules] ";
 const qureBase = "https://raw.githubusercontent.com/Koolson/Qure/b16b260625f873266f6a6a9b88710132774997b8/IconSet/Color";
 const dashboardBase = "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/23fc02e7710a66e0c774989f6e78372e9b6c2e15/png";
 const icons = {
-  "非港澳自动": `${qureBase}/World_Map.png`, "美区故障转移": `${qureBase}/United_States.png`, "节点选择": `${qureBase}/Proxy.png`,
+  "美区故障转移": `${qureBase}/United_States.png`, "节点选择": `${qureBase}/Proxy.png`,
   "自动选择": `${qureBase}/Auto.png`, "广告过滤": `${qureBase}/Advertising.png`, "成人内容": `${qureBase}/Reject.png`,
   "Google": `${dashboardBase}/google.png`, "OpenAI": `${dashboardBase}/chatgpt.png`, "Anthropic": `${dashboardBase}/anthropic.png`,
   "通用 AI": `${qureBase}/AI.png`, "流媒体服务": `${qureBase}/Streaming.png`, "Steam": `${dashboardBase}/steam.png`,
@@ -43,7 +43,7 @@ for (const [filename, mode] of Object.entries(files)) {
     const outboundNames = new Set([...groupNames, ...result.proxies.map(({ name }) => name), "DIRECT", "REJECT"]);
     for (const group of result["proxy-groups"]) {
       for (const name of group.proxies ?? []) assert.ok(outboundNames.has(name), name);
-      if (group.type === "select" && group.proxies) assert.equal(group.proxies[0], group["default-selected"], group.name);
+      if (group.type === "select" && group.proxies) assert.ok(group.proxies.includes(group["default-selected"]), group.name);
     }
     for (const rule of result.rules) {
       const parts = rule.split(",");
@@ -61,7 +61,7 @@ for (const [filename, mode] of Object.entries(files)) {
     assert.ok(providerOrder.every((index, position) => position === 0 || providerOrder[position - 1] < index));
     const steamGroup = result["proxy-groups"].find(({ name }) => name === "Steam");
     assert.equal(steamGroup.type, "select");
-    assert.deepEqual(steamGroup.proxies, [source.proxy_group, "非港澳自动", "节点选择", "DIRECT"]);
+    assert.deepEqual(steamGroup.proxies, [source.proxy_group, "节点选择", "DIRECT"]);
     assert.equal(steamGroup["default-selected"], source.proxy_group);
     assert.equal(steamGroup["include-all"], undefined);
     assert.equal(steamGroup.filter, undefined);
@@ -92,7 +92,7 @@ test("custom provider targets receive a fallback icon", () => {
   const result = run(renderFlClashScript({ source: custom }), sample());
   const group = result["proxy-groups"].find(({ name }) => name === "custom target");
   assert.equal(group.icon, `${qureBase}/Global.png`);
-  assert.deepEqual(group.proxies, [source.proxy_group, "非港澳自动", "节点选择", "DIRECT"]);
+  assert.deepEqual(group.proxies, [source.proxy_group, "节点选择", "DIRECT"]);
   assert.equal(group["default-selected"], source.proxy_group);
   assert.ok(result.rules.includes("RULE-SET,custom,custom target"));
 });
@@ -224,11 +224,6 @@ test("exit pools and business policies follow routing requirements", () => {
   assert.equal(usFallback.lazy, true);
   for (const node of ["US01", "USA 02", "美国 03", "🇺🇸 04", "United States 05", "洛杉矶 06"]) assert.ok(selected(usFallback, node), node);
   for (const node of [...mainland, ...hkMo, ...fakeAndTailscale, "CN01-US01", "HK01-US", "MO01-US01", "美国 剩余流量", "TW01", "JP01", "SG01", "DE01", "无地区标签"]) assert.ok(!selected(usFallback, node), node);
-  const nonHkMo = group("非港澳自动");
-  assert.equal(nonHkMo.type, "url-test");
-  assert.equal(nonHkMo.lazy, true);
-  for (const node of ["TW01", "JP01", "SG01", "US01", "DE01", "无地区标签", "沪日01"]) assert.ok(selected(nonHkMo, node), node);
-  for (const node of [...mainland, ...hkMo, ...fakeAndTailscale]) assert.ok(!selected(nonHkMo, node), node);
   const auto = group(source.proxy_group);
   assert.equal(auto.type, "url-test");
   for (const node of [...hkMo, "TW01", "JP01", "SG01", "US01", "DE01", "无地区标签", "沪日01", "深日01", "广日01", "京日01"]) assert.ok(selected(auto, node), node);
@@ -237,22 +232,22 @@ test("exit pools and business policies follow routing requirements", () => {
   assert.equal(manual.type, "select");
   for (const node of [...mainland, ...hkMo, "TW01", "JP01", "SG01", "US01", "DE01", "无地区标签"]) assert.ok(selected(manual, node), node);
   for (const node of fakeAndTailscale) assert.ok(!selected(manual, node), node);
-  for (const g of [auto, nonHkMo, usFallback, manual]) {
+  for (const g of [auto, usFallback, manual]) {
     assert.equal(g["include-all"], true);
     assert.equal(g["empty-fallback"], "REJECT");
   }
-  assert.deepEqual(result["proxy-groups"].slice(0, 5).map(({ name }) => name), [source.proxy_group, "非港澳自动", "美区故障转移", "节点选择", "Tailscale"]);
+  assert.deepEqual(result["proxy-groups"].map(({ name }) => name), [source.proxy_group, "美区故障转移", "节点选择", "Tailscale", "广告过滤", "成人内容", "Google", "OpenAI", "Anthropic", "通用 AI", "流媒体服务", "Steam", "国外服务", "漏网之鱼"]);
   const expectedPolicies = [
-    ["通用 AI", ["非港澳自动", "节点选择"]],
-    ...["流媒体服务", "Steam", "国外服务"].map((name) => [name, [source.proxy_group, "非港澳自动", "节点选择", "DIRECT"]]),
-    ...["广告过滤", "成人内容"].map((name) => [name, ["REJECT", "DIRECT"]]),
-    ["漏网之鱼", ["DIRECT", source.proxy_group, "非港澳自动", "节点选择"]],
+    ["通用 AI", [source.proxy_group, "节点选择", "DIRECT"], "节点选择"],
+    ...["流媒体服务", "Steam", "国外服务"].map((name) => [name, [source.proxy_group, "节点选择", "DIRECT"], source.proxy_group]),
+    ...["广告过滤", "成人内容"].map((name) => [name, ["REJECT", "DIRECT"], "REJECT"]),
+    ["漏网之鱼", [source.proxy_group, "节点选择", "DIRECT"], "DIRECT"],
   ];
-  for (const [name, proxies] of expectedPolicies) {
+  for (const [name, proxies, defaultSelected] of expectedPolicies) {
     const g = group(name);
     assert.equal(g.type, "select", name);
     assert.deepEqual(g.proxies, proxies, name);
-    assert.equal(g["default-selected"], proxies[0], name);
+    assert.equal(g["default-selected"], defaultSelected, name);
     assert.equal(g["include-all"], undefined, name);
   }
   const order = ["adult_content", "cn_ai", "google", "openai", "anthropic", "ai", "streaming_services", "steam_cn", "steam", "cn_services", "foreign_services"].map((name) => result.rules.findIndex((rule) => rule.startsWith("RULE-SET," + name + ",")));
@@ -261,7 +256,7 @@ test("exit pools and business policies follow routing requirements", () => {
 
 test("provider targets reuse base pools and builtins without duplicate groups", () => {
   const custom = structuredClone(source);
-  for (const [index, target] of [source.proxy_group, "非港澳自动", "美区故障转移", "节点选择", "DIRECT", "REJECT"].entries()) custom.providers.push({ name: "custom" + index, target });
+  for (const [index, target] of [source.proxy_group, "美区故障转移", "节点选择", "DIRECT", "REJECT"].entries()) custom.providers.push({ name: "custom" + index, target });
   const groups = run(renderFlClashScript({ source: custom }), sample())["proxy-groups"];
   const names = groups.map(({ name }) => name);
   assert.equal(new Set(names).size, names.length);
