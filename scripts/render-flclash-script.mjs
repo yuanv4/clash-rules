@@ -80,7 +80,7 @@ export function buildRoutingExtension(source, tailscaleMode = "off") {
     ruleProviders[provider.name] = { type: "http", behavior, format: behavior === "domain" ? "text" : "yaml", interval: 86400, url: `${source.release_base_url}/rules/${provider.name}.${extension}`, path: `./rules/${provider.name}.${extension}` };
     rules.push(`RULE-SET,${provider.name},${provider.target}${provider.no_resolve ? ",no-resolve" : ""}`);
   }
-  groups.push({ name: "漏网之鱼", type: "select", proxies: ["DIRECT", auto, "非港澳自动"], "default-selected": "DIRECT" });
+  groups.push({ name: "漏网之鱼", type: "select", proxies: ["DIRECT", auto, "非港澳自动", "节点选择"], "default-selected": "DIRECT" });
   rules.push("MATCH,漏网之鱼");
   return { ruleProviders, groups: groups.map((group) => ({ ...group, icon: Object.hasOwn(GROUP_ICONS, group.name) ? GROUP_ICONS[group.name] : FALLBACK_GROUP_ICON })), rules, tailscaleMode };
 }

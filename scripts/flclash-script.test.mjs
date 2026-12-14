@@ -236,7 +236,7 @@ test("exit pools and business policies follow routing requirements", () => {
     ["通用 AI", ["非港澳自动", "节点选择"]],
     ...["流媒体服务", "Steam", "国外服务"].map((name) => [name, [source.proxy_group, "非港澳自动", "节点选择", "DIRECT"]]),
     ...["广告过滤", "成人内容"].map((name) => [name, ["REJECT", "DIRECT"]]),
-    ["漏网之鱼", ["DIRECT", source.proxy_group, "非港澳自动"]],
+    ["漏网之鱼", ["DIRECT", source.proxy_group, "非港澳自动", "节点选择"]],
   ];
   for (const [name, proxies] of expectedPolicies) {
     const g = group(name);

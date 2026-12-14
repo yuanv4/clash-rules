@@ -110,7 +110,7 @@ Amy 等要求手动开启访问窗口、限制出口 IP 的订阅，更新官方
 - `通用 AI` 默认 `非港澳自动`，可选 `节点选择`。`cn_ai` 国内 AI 直接使用内置 `DIRECT`，不创建代理组。国内 AI 规则在 Google 和通用 AI 之前匹配。上游覆盖的 Kimi、MiniMax、Qwen 和 Moonshot 海外域名仍走 `通用 AI`。
 - 广告和成人内容默认 `REJECT`。`cn_services` 覆盖 Apple CN、Microsoft CN 和国内游戏 CDN，直接使用内置 `DIRECT`，不创建代理组，并先于 `foreign_services` 匹配。
 - `流媒体服务`、`Steam` 和 `国外服务` 默认 `自动选择`，可选 `非港澳自动`、`节点选择` 或 `DIRECT`。Steam 国内下载与 CDN 规则先匹配并走 `DIRECT`。
-- 漏网组默认 `DIRECT`，可选 `自动选择` 或 `非港澳自动`。
+- 漏网组默认 `DIRECT`，可选 `自动选择`、`非港澳自动` 或 `节点选择`。
 - 不启用 Tailscale 的版本不添加项目 Tailscale 节点、组和路由。
 - 需要 Tailscale 时，用 `100.x` IP 验证实际连接。
 - 重复应用配置不会产生重复的项目条目，切换模式后机场原条目不丢失。
