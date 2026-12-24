@@ -39,7 +39,7 @@ The [release workflow](../.github/workflows/release.yml) publishes these artifac
 
 - `custom/*.txt` source files;
 - `rules/*.yaml` and `rules/*.txt` providers;
-- the four FlClash extension scripts in `scripts/`.
+- the FlClash extension script in `scripts/flclash.js`.
 
 The runtime rule-provider URL is:
 

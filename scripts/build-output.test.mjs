@@ -22,7 +22,7 @@ test("script generation initializes a replaceable output root without claiming u
     assert.equal(result.status, 0, result.stderr);
     await assertSafeOutputDirectory(output);
     const names = (await fs.readdir(scripts)).sort();
-    assert.deepEqual(names, ["flclash-android.js", "flclash-both.js", "flclash-desktop.js", "flclash.js"]);
+    assert.deepEqual(names, ["flclash.js"]);
     const first = await Promise.all(names.map((name) => fs.readFile(path.join(scripts, name), "utf8")));
     result = generate(scripts);
     assert.equal(result.status, 0, result.stderr);

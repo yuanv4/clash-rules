@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
 
 const workflow = parse(await readFile(new URL("../.github/workflows/release.yml", import.meta.url), "utf8"));
-const scriptNames = ["flclash.js", "flclash-desktop.js", "flclash-android.js", "flclash-both.js"];
+const scriptNames = ["flclash.js"];
 
 test("release builds both artifacts and watches their sources", () => {
   assert.ok(workflow.on.push.paths.includes("scripts/**"));

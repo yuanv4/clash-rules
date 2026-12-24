@@ -69,7 +69,7 @@ jobs:
             echo "No custom source files found." >&2
             exit 1
           fi
-          script_files=(dist/scripts/flclash.js dist/scripts/flclash-desktop.js dist/scripts/flclash-android.js dist/scripts/flclash-both.js)
+          script_files=(dist/scripts/flclash.js)
           for script_file in "${script_files[@]}"; do test -f "$script_file"; done
           cp -- "${script_files[@]}" "$release_worktree/scripts/"
           cp -- "${provider_files[@]}" "$release_worktree/rules/"
@@ -97,7 +97,7 @@ jobs:
             case "$tracked_file" in
               rules/*.yaml|rules/*.txt) ;;
               custom/*.txt) ;;
-              scripts/flclash.js|scripts/flclash-desktop.js|scripts/flclash-android.js|scripts/flclash-both.js) ;;
+              scripts/flclash.js) ;;
               *)
                 echo "Unexpected tracked release artifact: $tracked_file" >&2
                 exit 1

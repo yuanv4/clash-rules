@@ -23,14 +23,11 @@ const GROUP_ICONS = {
   "Steam": `${DASHBOARD_ICON_BASE}/steam.png`,
   "国外服务": `${QURE_ICON_BASE}/Global.png`,
   "漏网之鱼": `${QURE_ICON_BASE}/Final.png`,
-  Tailscale: "https://tailscale.com/favicon.png",
 };
 const FALLBACK_GROUP_ICON = `${QURE_ICON_BASE}/Global.png`;
 const FAKE_NODE_ALT =
   "当前流量|剩余流量|距離下次重置|距离下次重置|到期时间|过期时间|套餐|官网|群组|订阅地址";
-const TAILSCALE_NODE_ALT = "^TAILSCALE(?:-DIRECT)?$";
-const NODE_EXCLUDE_ALT = `${FAKE_NODE_ALT}|${TAILSCALE_NODE_ALT}`;
-const NODE_EXCLUDE_PATTERN = `(?:${NODE_EXCLUDE_ALT})`;
+const NODE_EXCLUDE_PATTERN = `(?:${FAKE_NODE_ALT})`;
 
 const US_REGION_ALT =
   "美国|美國|洛杉矶|洛杉磯|圣何塞|聖何塞|西雅图|西雅圖|硅谷|纽约|紐約|united\\s*states|🇺🇸|" +
@@ -40,11 +37,10 @@ const CN_EXCLUDED_ALT =
   "🇨🇳|中国|中國|大陆|大陸|回国|回國|china|mainland|(?:^|[^a-z])(?:cn|chn)(?:$|[^a-z])";
 const HK_MO_EXCLUDED_ALT =
   "🇭🇰|🇲🇴|香港|澳门|澳門|hong\\s*kong|macao|macau|(?:^|[^a-z])(?:hk|hkg|mo|mac)(?:$|[^a-z])";
-const AUTO_EXCLUDE_PATTERN = `(?i)(?:${CN_EXCLUDED_ALT}|${NODE_EXCLUDE_ALT})`;
-const NON_CN_HK_MO_EXCLUDE_PATTERN = `(?i)(?:${CN_EXCLUDED_ALT}|${HK_MO_EXCLUDED_ALT}|${NODE_EXCLUDE_ALT})`;
+const AUTO_EXCLUDE_PATTERN = `(?i)(?:${CN_EXCLUDED_ALT}|${FAKE_NODE_ALT})`;
+const NON_CN_HK_MO_EXCLUDE_PATTERN = `(?i)(?:${CN_EXCLUDED_ALT}|${HK_MO_EXCLUDED_ALT}|${FAKE_NODE_ALT})`;
 
-export function buildRoutingExtension(source, tailscaleMode = "off") {
-  if (!["off", "interface", "tsnet", "both"].includes(tailscaleMode)) throw new Error("Invalid Tailscale mode");
+export function buildRoutingExtension(source) {
   if (!source || !Array.isArray(source.providers) || !source.providers.length || !source.proxy_group || !source.release_base_url) throw new Error("Invalid rule sources");
   const auto = source.proxy_group;
   const ruleProviders = {};
@@ -63,13 +59,6 @@ export function buildRoutingExtension(source, tailscaleMode = "off") {
   };
   const overseasPolicy = { type: "select", proxies: [auto, "节点选择", "DIRECT"], "default-selected": auto };
   const rules = [];
-  if (tailscaleMode !== "off") {
-    const nodes = [];
-    if (tailscaleMode === "interface" || tailscaleMode === "both") nodes.push("TAILSCALE-DIRECT");
-    if (tailscaleMode === "tsnet" || tailscaleMode === "both") nodes.push("TAILSCALE");
-    groups.push({ name: "Tailscale", type: "select", proxies: [...nodes, "DIRECT"], "default-selected": nodes[0] });
-    rules.push("IP-CIDR,100.64.0.0/10,Tailscale,no-resolve", "IP-CIDR,100.100.100.100/32,Tailscale,no-resolve", "DOMAIN-SUFFIX,ts.net,Tailscale");
-  }
   for (const target of new Set(source.providers.map((p) => p.target))) {
     if (BUILTINS.has(target) || [auto, "美区故障转移", "节点选择"].includes(target)) continue;
     groups.push({ name: target, ...(Object.hasOwn(policies, target) ? policies[target] : overseasPolicy) });
@@ -82,38 +71,17 @@ export function buildRoutingExtension(source, tailscaleMode = "off") {
   }
   groups.push({ name: "漏网之鱼", type: "select", proxies: [auto, "节点选择", "DIRECT"], "default-selected": "DIRECT" });
   rules.push("MATCH,漏网之鱼");
-  return { ruleProviders, groups: groups.map((group) => ({ ...group, icon: Object.hasOwn(GROUP_ICONS, group.name) ? GROUP_ICONS[group.name] : FALLBACK_GROUP_ICON })), rules, tailscaleMode };
+  return { ruleProviders, groups: groups.map((group) => ({ ...group, icon: Object.hasOwn(GROUP_ICONS, group.name) ? GROUP_ICONS[group.name] : FALLBACK_GROUP_ICON })), rules };
 }
 
 function applyRoutingExtension(config, extension) {
   const mapping = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
   if (!mapping(config)) throw new Error("Configuration must be an object");
-  if (Object.prototype.hasOwnProperty.call(config, "proxies") && !Array.isArray(config.proxies)) throw new Error("Configuration proxies must be an array");
-  const proxies = config.proxies || [];
-  if (proxies.some((item) => !mapping(item) || typeof item.name !== "string")) throw new Error("Configuration contains invalid routing entries");
-  const direct = { name: "TAILSCALE-DIRECT", type: "direct", "interface-name": "Tailscale" };
-  const tsnet = { name: "TAILSCALE", type: "tailscale", "state-dir": "./tailscale", udp: true, "accept-routes": true, "ip-version": "ipv4-prefer" };
-  const definitions = [direct, tsnet];
-  const owned = (proxy) => ["[clash-rules] TAILSCALE", "[clash-rules] TAILSCALE-DIRECT"].includes(proxy.name) || definitions.some((node) => Object.keys(proxy).length === Object.keys(node).length && Object.keys(node).every((key) => proxy[key] === node[key]));
-  const retained = proxies.filter((proxy) => !owned(proxy));
-  const result = { ...config, "rule-providers": { ...extension.ruleProviders }, "proxy-groups": [...extension.groups], rules: [...extension.rules] };
-  const nodes = [];
-  if (extension.tailscaleMode === "interface" || extension.tailscaleMode === "both") nodes.push(direct);
-  if (extension.tailscaleMode === "tsnet" || extension.tailscaleMode === "both") {
-    nodes.push(tsnet);
-    const dns = config.dns;
-    if (mapping(dns) && dns["enhanced-mode"] === "fake-ip" && (!Object.prototype.hasOwnProperty.call(dns, "fake-ip-filter-mode") || dns["fake-ip-filter-mode"] === "blacklist") && (!Object.prototype.hasOwnProperty.call(dns, "fake-ip-filter") || Array.isArray(dns["fake-ip-filter"]))) {
-      const filter = dns["fake-ip-filter"] || [];
-      if (!filter.includes("controlplane.tailscale.com")) result.dns = { ...dns, "fake-ip-filter": [...filter, "controlplane.tailscale.com"] };
-    }
-  }
-  for (const node of nodes) if (retained.some((proxy) => proxy.name === node.name)) throw new Error(`Tailscale node name conflict: ${node.name}`);
-  if (Object.prototype.hasOwnProperty.call(config, "proxies") || nodes.length) result.proxies = [...retained, ...nodes];
-  return result;
+  return { ...config, "rule-providers": { ...extension.ruleProviders }, "proxy-groups": [...extension.groups], rules: [...extension.rules] };
 }
 
-export function renderFlClashScript({ source, tailscaleMode = "off" }) {
-  const data = buildRoutingExtension(source, tailscaleMode);
+export function renderFlClashScript({ source }) {
+  const data = buildRoutingExtension(source);
   return `function main(config) {\n  return (${applyRoutingExtension.toString().replace(/\r\n/g, "\n")})(config, ${JSON.stringify(data)});\n}\n`;
 }
 
@@ -135,7 +103,7 @@ async function main() {
     }
   }
   await mkdir(outputDir, { recursive: true });
-  for (const [file, tailscaleMode] of Object.entries({ "flclash.js": "off", "flclash-desktop.js": "interface", "flclash-android.js": "tsnet", "flclash-both.js": "both" })) await writeFile(path.join(outputDir, file), renderFlClashScript({ source, tailscaleMode }));
-  console.log(`Generated FlClash scripts in ${outputDir}`);
+  await writeFile(path.join(outputDir, "flclash.js"), renderFlClashScript({ source }));
+  console.log(`Generated FlClash script in ${outputDir}`);
 }
 if (import.meta.main) main().catch((error) => { console.error(`render-flclash-script: ${error.message}`); process.exitCode = 1; });
