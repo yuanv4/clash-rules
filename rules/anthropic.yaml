@@ -5,7 +5,6 @@
 # License 2 [VPSDance/ai-proxy-rules]: MIT (https://github.com/VPSDance/ai-proxy-rules/blob/main/LICENSE)
 # Included rule types from source 2: PROCESS-NAME, IP-CIDR, IP-CIDR6, IP-ASN
 payload:
-  - "DOMAIN-SUFFIX,servd-anthropic-website.b-cdn.net"
   - "DOMAIN-SUFFIX,ant.dev"
   - "DOMAIN-SUFFIX,anthropic.com"
   - "DOMAIN-SUFFIX,anthropic.team"
@@ -26,6 +25,7 @@ payload:
   - "DOMAIN-SUFFIX,claudeusercontent.com"
   - "DOMAIN-SUFFIX,http-intake.logs.us5.datadoghq.com"
   - "DOMAIN-SUFFIX,o1158394.ingest.us.sentry.io"
+  - "DOMAIN-SUFFIX,servd-anthropic-website.b-cdn.net"
   - "PROCESS-NAME,Claude"
   - "PROCESS-NAME,Claude.exe"
   - "PROCESS-NAME,claude"
