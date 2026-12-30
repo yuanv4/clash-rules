@@ -49,7 +49,7 @@ test("parses raw lists into canonical rules with stable deduplication", () => {
 
 test("parses Mihomo domain text with comments, CRLF, suffix markers, and deduplication", () => {
   const rules = parseRules(
-    "# comment\r\nexample.com\r\n+.example.com\r\nexample.com\r\n// ignored\r\n",
+    "# comment\r\nexample.com\r\n+.example.com\r\n+.epkey1._domainkey.post.at\r\n_dmarc.example.com\r\nexample.com\r\n// ignored\r\n",
     sourceUrl,
     "domain-text",
   );
@@ -57,11 +57,13 @@ test("parses Mihomo domain text with comments, CRLF, suffix markers, and dedupli
   assert.deepEqual(rules, [
     { type: "DOMAIN-TEXT", value: "example.com", options: [] },
     { type: "DOMAIN-TEXT", value: "+.example.com", options: [] },
+    { type: "DOMAIN-TEXT", value: "+.epkey1._domainkey.post.at", options: [] },
+    { type: "DOMAIN-TEXT", value: "_dmarc.example.com", options: [] },
   ]);
 });
 
 test("rejects malformed Mihomo domain text lines", () => {
-  for (const input of ["+.\n", "example .com\n", "example.com,other.com\n", "example.com\rbroken\n"]) {
+  for (const input of ["+.\n", "-example.com\n", "example-.com\n", "example .com\n", "example.com,other.com\n", "example.com\rbroken\n"]) {
     assert.throws(() => parseRules(input, sourceUrl, "domain-text"), /Invalid domain text rule|carriage return/);
   }
 });

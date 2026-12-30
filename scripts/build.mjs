@@ -589,7 +589,7 @@ const deduplicateRules = (entries, url) => {
 
 const parseDomainTextRules = (text, url) => {
   const entries = [];
-  const domainPattern = /^(?:\+\.)?(?=.{1,253}$)(?:[A-Za-z0-9](?:[A-Za-z0-9_-]{0,61}[A-Za-z0-9])?)(?:\.(?:[A-Za-z0-9](?:[A-Za-z0-9_-]{0,61}[A-Za-z0-9])?))*$/u;
+  const domainPattern = /^(?:\+\.)?(?=.{1,253}$)(?:[A-Za-z0-9_](?:[A-Za-z0-9_-]{0,61}[A-Za-z0-9_])?)(?:\.(?:[A-Za-z0-9_](?:[A-Za-z0-9_-]{0,61}[A-Za-z0-9_])?))*$/u;
 
   const physicalLines = text.split("\n");
   for (let lineNumber = 0; lineNumber < physicalLines.length; lineNumber += 1) {
