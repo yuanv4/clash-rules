@@ -590,6 +590,7 @@ payload:
   - "DOMAIN-SUFFIX,qwenlm.ai"
   - "DOMAIN-SUFFIX,tabbit.ai"
   - "DOMAIN-SUFFIX,themeforest.net"
+  - "DOMAIN-SUFFIX,workbuddy.ai"
   - "DOMAIN-SUFFIX,aicode.clients.google.com"
   - "DOMAIN-SUFFIX,aicode.clients6.google.com"
   - "DOMAIN-SUFFIX,aicode.googleapis.com"
